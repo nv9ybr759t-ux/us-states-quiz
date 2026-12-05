@@ -51,6 +51,8 @@ select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12p
 .zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
 .zoom button{min-height:40px;min-width:40px;padding:0;font-size:1.2rem;opacity:.92}
 #map path.sel{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:5 3;fill:color-mix(in srgb,var(--accent) 30%,var(--p2))}
+#marks .mk{stroke:var(--panel)}#marks .ok{fill:var(--ok)}#marks .ng{fill:var(--ng)}#marks .cand{fill:var(--mute)}#marks .cap{fill:var(--cur);stroke:var(--fg)}
+#marks text{fill:var(--fg);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-linejoin:round;pointer-events:none}
 #capdot{fill:#e0245e;stroke:#fff;stroke-width:1.2;pointer-events:none}#captx{fill:var(--fg);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
 .choices button.sel{outline:3px solid var(--accent);outline-offset:1px}
 .keys{margin:0;color:var(--mute);font-size:.8rem}
@@ -228,8 +230,19 @@ function setup(){
 
 /* ---------- quiz ---------- */
 let Q=null, VB0=[...US_VB], vb=[...US_VB], timer=null;
-function mapHTML(){return `<svg id="map" viewBox="${VB0.join(' ')}" role="img" aria-label="アメリカの地図">${Object.entries(US_STATES).map(([k,x])=>`<path data-s="${k}" d="${x.d}"/>`).join('')}<circle id="ring" r="14" hidden/><g id="capg" hidden><circle id="capdot" r="5"/><text id="captx"></text></g></svg>`;}
-function setVB(){const m=$('#map');m.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));fitCap();}
+function mapHTML(){return `<svg id="map" viewBox="${VB0.join(' ')}" role="img" aria-label="アメリカの地図">${Object.entries(US_STATES).map(([k,x])=>`<path data-s="${k}" d="${x.d}"/>`).join('')}<g id="marks"></g><circle id="ring" r="14" hidden/><g id="capg" hidden><circle id="capdot" r="5"/><text id="captx"></text></g></svg>`;}
+function setVB(){const m=$('#map');m.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));fitCap();drawMarks();}
+function drawMarks(){const g=$('#marks'),m=$('#map');if(!g||!m||!Q)return;const u=vb[2]/(m.clientWidth||600);
+  /* 新しいもの（今の問題の州都・直前の候補）から順に名前を置き、重なる名前は出さない（拡大すると出る） */
+  const all=[...(Q.capRef?[Q.capRef]:[]),...[...(Q.marks||[])].reverse()],box=[];let dots='',txt='';
+  all.forEach(p=>{const lab=(p.kind==='cap'?'★ ':'')+p.name,x0=p.x+8*u,y0=p.y-19*u,x1=x0+lab.length*8*u,y1=p.y-3*u;
+    dots+=`<circle class="mk ${p.kind}" cx="${p.x}" cy="${p.y}" r="${(5*u).toFixed(2)}" style="stroke-width:${(1.4*u).toFixed(2)}px"/>`;
+    if(box.some(q=>x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1]))return;box.push([x0,y0,x1,y1]);
+    txt+=`<text x="${x0.toFixed(1)}" y="${(p.y-7*u).toFixed(1)}" style="font-size:${(13*u).toFixed(2)}px;stroke-width:${(3.2*u).toFixed(2)}px">${esc(lab)}</text>`;});
+  g.innerHTML=dots+txt;}
+function fitPts(pts,minW){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  const asp=VB0[3]/VB0[2];let w=Math.max(minW,(x1-x0)*1.3+120),h=w*asp;if((y1-y0)*1.3+60>h){h=(y1-y0)*1.3+60;w=h/asp;}w=Math.min(w,VB0[2]);zoomTo((x0+x1)/2+30,(y0+y1)/2,VB0[2]/w);}
+function pickCity(s,noCap){const L=US_CITIES[s].filter(c=>!(noCap&&c[0]===CAP[s])),un=L.filter(c=>!Q.used.has(c[0])),src=un.length?un:L;return src[Math.floor(Math.random()*src.length)];}
 const showEl=(e,on)=>{if(on)e.removeAttribute('hidden');else e.setAttribute('hidden','');};
 function fitCap(){const m=$('#map'),g=$('#capg');if(!m||!g||g.hasAttribute('hidden')||!Q)return;const u=vb[2]/(m.clientWidth||600),xy=Q.xy;if(!xy)return;const d=$('#capdot'),t=$('#captx');d.setAttribute('cx',xy[0]);d.setAttribute('cy',xy[1]);d.setAttribute('r',(5.5*u).toFixed(2));d.style.strokeWidth=(1.4*u).toFixed(2);
   t.setAttribute('x',xy[0]+8*u);t.setAttribute('y',xy[1]-7*u);t.style.fontSize=(12*u).toFixed(2)+'px';t.style.strokeWidth=(3.2*u).toFixed(2)+'px';t.textContent=Q.capLabel||'';}
@@ -257,7 +270,7 @@ function wireMap(onTap){
 }
 function start(){
   const keys=scopeKeys();
-  Q={keys,i:0,res:{},miss:0,wrong:0,hint:0,hs:0,t0:performance.now(),ranked:cfg.scope==='all',lock:false,done:false};
+  Q={keys,i:0,res:{},miss:0,wrong:0,hint:0,hs:0,t0:performance.now(),ranked:cfg.scope==='all',lock:false,done:false,marks:[],used:new Set(),capRef:null};
   $('#app').innerHTML=`<div class="bar"><button type="button" id="quit" aria-label="中断">✕</button><span class="n" id="cnt"></span><span>ミス <b id="ms">0</b></span><span id="tm">0:00</span></div>
   <div class="mapwrap">${mapHTML()}<div class="zoom"><button type="button" id="zi" aria-label="拡大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" id="zr" aria-label="全体表示">⟲</button><button type="button" id="zne" aria-label="北東部を拡大" title="北東部を拡大（小さな州が多い）" style="font-size:.8rem">北東</button></div></div>
   <div class="prompt" id="prompt"></div><div class="choices" id="choices"></div><div class="fb" id="fb" hidden></div>
@@ -271,21 +284,24 @@ function start(){
 const nameOf=k=>US_STATES[k].n, kataOf=k=>US_STATES[k].k;
 function distract(k,pool){const reg=regionOf(k);const same=shuffle(ALL.filter(x=>x!==k&&regionOf(x)===reg)),other=shuffle(ALL.filter(x=>x!==k&&regionOf(x)!==reg));return shuffle([...same.slice(0,2),...other]).slice(0,3);}
 function showQ(){
-  const k=Q.keys[Q.i];Q.cur=k;Q.xy=CAPXY[k];Q.wrong=0;if(Q.i>0)window.scrollTo(0,0);Q.hint=0;Q.hs=0;Q.lock=false;
+  const k=Q.keys[Q.i];Q.cur=k;Q.xy=CAPXY[k];Q.capRef=null;Q.wrong=0;if(Q.i>0)window.scrollTo(0,0);Q.hint=0;Q.hs=0;Q.lock=false;
   $('#cnt').textContent=`${Q.i+1} / ${Q.keys.length}`+(k in Q.res?'（もう一度）':'');
   Q.sel=-1;Q.capLabel='';showEl($('#capg'),false);$('#fb').hidden=true;$('#next').hidden=true;$('#ctl').className='row';$('#hint').hidden=false;$('#hints').innerHTML='';$('#hint').disabled=false;
   const m=$('#map');m.querySelectorAll('path.cur,path.flash,path.sel').forEach(p=>p.classList.remove('cur','flash','sel'));
   const st=US_STATES[k],p=m.querySelector(`path[data-s="${k}"]`),ring=$('#ring');
   if(cfg.mode==='tap'){showEl(ring,false);vb=[...VB0];setVB();
     $('#prompt').innerHTML=`<span style="font-size:1.5rem">${esc(st.n)}</span><small>${esc(st.k)} ・ 地図をクリック・タップ、または矢印キーで選んで Enter</small>`;$('#choices').innerHTML='';if(!Q.cs)Q.cs='KS';drawCursor(true);}
-  else{if(cfg.mode==='city'){showEl(ring,false);const cs=US_CITIES[k],c=cs[Math.floor(Math.random()*cs.length)];Q.city=c[0];Q.cityKata=c[1];Q.xy=[c[2],c[3]];Q.capLabel='';showEl($('#capg'),true);zoomTo(c[2],c[3],2.6);
-      $('#prompt').innerHTML=`<span style="font-size:1.35rem">赤い点にある都市は？</span><small>地図の赤い点の場所の名前を選んでください</small>`;}
+  else{if(cfg.mode==='city'){showEl(ring,false);const c=pickCity(k,true);Q.city=c[0];Q.cityKata=c[1];Q.xy=[c[2],c[3]];Q.capLabel='';Q.marked=false;
+      Q.cands=shuffle([k,...distract(k)]).map(x=>{const d=x===k?c:pickCity(x,false);return {key:x,name:d[0],kata:d[1],x:d[2],y:d[3]};});
+      const cx=CAPXY[k];Q.capRef=cx?{x:cx[0],y:cx[1],name:CAP[k],kind:'cap'}:null;showEl($('#capg'),true);
+      fitPts([Q.xy,...(cx?[cx]:[])],330);
+      $('#prompt').innerHTML=`<span style="font-size:1.35rem">赤い点にある都市は？</span><small>★ の黄色い点がこの州の州都です。位置の関係から、赤い点の都市名を選んでください</small>`;}
     else{p.classList.add('cur');p.parentNode.insertBefore(p,ring);ring.setAttribute('cx',st.c[0]);ring.setAttribute('cy',st.c[1]);ring.setAttribute('r',Math.max(14,st.r*.7+8));showEl(ring,true);
     zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);
     $('#prompt').innerHTML=cfg.mode==='name'?'光っている州の名前は？':`光っている州の州都は？<small>赤い点が州都の場所です</small>`;
     if(cfg.mode==='cap'){const xy=Q.xy;showEl($('#capg'),true);if(xy&&(xy[0]<vb[0]||xy[0]>vb[0]+vb[2]||xy[1]<vb[1]||xy[1]>vb[1]+vb[3]))zoomTo(xy[0],xy[1],VB0[2]/vb[2]);fitCap();}}
     let opts;if(cfg.mode==='name'){opts=shuffle([k,...distract(k)]).map(x=>({key:x,t:nameOf(x),s:cfg.kata?kataOf(x):''}));}
-    else if(cfg.mode==='city'){opts=shuffle([k,...distract(k)]).map(x=>{const c=x===k?[Q.city,Q.cityKata]:US_CITIES[x][Math.floor(Math.random()*US_CITIES[x].length)];return {key:x,t:c[0],s:cfg.kata?c[1]:''};});}
+    else if(cfg.mode==='city'){opts=Q.cands.map(c=>({key:c.key,t:c.name,s:cfg.kata?c.kata:''}));}
     else{const ds=distract(k).filter(x=>CAP[x]!==CAP[k]);opts=shuffle([k,...ds]).map(x=>({key:x,t:CAP[x],s:''}));}
     $('#choices').innerHTML=opts.map(o=>`<button type="button" data-k="${o.key}">${esc(o.t)}${o.s?` <small>${esc(o.s)}</small>`:''}</button>`).join('');
     $('#choices').onclick=e=>{const b=e.target.closest('button');if(b&&!Q.lock)onChoose(b);};}
@@ -300,16 +316,18 @@ function settle(clean){const k=Q.cur,m=$('#map'),p=m.querySelector(`path[data-s=
   if(!(k in Q.res)){Q.res[k]={clean};statSave(k,clean);if(clean)Q.first=(Q.first||0)+1;else if(!Q.ranked)Q.keys.splice(Math.min(Q.i+5,Q.keys.length),0,k);}
   p.classList.remove('cur','flash');p.classList.add(clean?'ok':'ng');showEl($('#ring'),false);Q.lock=true;}
 function showFb(good){const k=Q.cur,st=US_STATES[k];const fb=$('#fb');fb.className='fb '+(good?'good':'bad');fb.hidden=false;
-  fb.innerHTML=cfg.mode==='city'?`<b>${good?'正解！':'答えは'} ${esc(Q.city)}（${esc(Q.cityKata)}）</b><span>${esc(st.n)}（${esc(st.k)}）・州都 ${esc(CAP[k])}</span><span>この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`
+  fb.innerHTML=cfg.mode==='city'?`<b>${good?'正解！':'答えは'} ${esc(Q.city)}（${esc(Q.cityKata)}）</b><span>${esc(st.n)}（${esc(st.k)}）・州都 ${esc(CAP[k])}</span><span>候補だった場所: ${Q.cands.map(c=>esc(c.name)+'＝'+esc(US_STATES[c.key].n)).join('、')}</span><span>この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`
    :cfg.mode==='cap'?`<b>${good?'正解！':'答えは'} ${esc(CAP[k])}</b><span>${esc(st.n)}（${esc(st.k)}）・ ${esc(NICK[k])}</span>`
    :`<b>${good?'正解！':'答えは'} ${esc(st.n)}（${esc(st.k)}）</b><span>州都 ${esc(CAP[k])} ・ ${esc(NICK[k])}</span>`;
-  if(cfg.mode==='city')zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);
+  if(cfg.mode==='city'&&!Q.marked){Q.marked=true;Q.cands.forEach(c=>{Q.marks=Q.marks.filter(m=>m.name!==c.name);Q.marks.push({x:c.x,y:c.y,name:c.name,kind:c.key===k?'ok':c.key===Q.picked?'ng':'cand'});Q.used.add(c.name);});showEl($('#capg'),false);
+    fitPts([...Q.cands.map(c=>[c.x,c.y]),...(Q.capRef?[[Q.capRef.x,Q.capRef.y]]:[])],330);}
+  if(cfg.mode==='cap'){Q.capLabel=CAP[k];fitCap();}
   try{fb.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
-function onChoose(b){const k=Q.cur,ok=b.dataset.k===k;Q.lock=true;
+function onChoose(b){const k=Q.cur,ok=b.dataset.k===k;Q.lock=true;Q.picked=b.dataset.k;
   [...$('#choices').children].forEach(x=>{x.disabled=true;if(x.dataset.k===k)x.classList.add('ok');});
   if(!ok){b.classList.add('ng');addMiss();}
   settle(ok&&!Q.hint);showFb(ok);$('#hint').hidden=true;
-  if(ok&&!Q.hint){setTimeout(()=>{if(Q&&!Q.done&&Q.cur===k&&Q.keys[Q.i]===k&&$('#next'))next();},850);}
+  if(ok&&!Q.hint&&cfg.mode!=='city'){setTimeout(()=>{if(Q&&!Q.done&&Q.cur===k&&Q.keys[Q.i]===k&&$('#next'))next();},850);}
   else{$('#next').hidden=false;$('#ctl').className='row one';$('#next').focus();}}
 function onTap(s){if(Q.lock||!s)return;const k=Q.cur;
   if(s===k){settle(Q.wrong===0&&!Q.hint);showFb(true);$('#hint').hidden=true;$('#next').hidden=false;$('#ctl').className='row one';return;}
