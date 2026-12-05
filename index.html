@@ -64,7 +64,8 @@ select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12p
 .fb{border-radius:14px;padding:10px 14px;background:var(--panel);box-shadow:var(--shadow);display:grid;gap:2px}
 .fb.good{border-left:6px solid var(--ok)}.fb.bad{border-left:6px solid var(--ng)}
 .fb b{font-size:1.1rem}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row.one{grid-template-columns:1fr}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ctl{position:sticky;bottom:0;z-index:5;padding:10px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%)}.row.one{grid-template-columns:1fr}
 .hints{display:grid;gap:8px}.hints div{background:var(--panel);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);line-height:1.45}
 .hints .l{display:block;font-size:.72rem;color:var(--mute);letter-spacing:.04em}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -130,58 +131,57 @@ WV:{n:"West Virginia",k:"ウェストバージニア",i:"Capital: Charleston. Ni
 WI:{n:"Wisconsin",k:"ウィスコンシン",i:"Capital: Madison. Nickname: Badger State. A dairy state famous for cheese.",t:"Milwaukee, Madison, Green Bay (Packers)",o:"From a Miami word, possibly meaning \"river running through a red place\".",c:[594.6,165],r:50.4,d:"M641.9 146.3L642.2 144.7L643.9 144.9L642.9 146.9ZM635.6 150.4L636.2 150L636.5 151.2ZM584 113.3L585 111.5ZM583.2 116.2L584.4 115.4ZM581.2 115.2L583.1 114.1L582.8 115.3ZM579.6 117.2L580.8 115.8ZM579.8 114.4L580.7 115.4L579.9 115.5ZM579.1 113L581.1 112.2L581.8 113.3L582.5 112.6L582.7 113.4L580.9 114.6ZM579.2 118.5L581.8 116.3L582.6 116.9L579.3 119.2ZM576 114.1L576.8 113.7L576.8 114.6ZM560.2 121.1L563.3 121.4L578.3 114.6L579.7 116.1L577.8 119.2L578.4 120.4L577 122.8L580 121.6L580.2 120.5L582.7 122.4L585.3 123.1L588.3 124.2L590.3 128L606.7 131.4L611.9 133.8L614.5 134.2L616.1 133.4L622.7 135L623.2 136.3L622.3 137.4L623.1 138.1L624.6 137.7L628.2 140.2L627.6 140.9L628.4 141.7L627.7 142.6L628.4 144L627.3 147L629.3 147.5L630.2 146.5L631 147.6L629.9 151.5L632.4 153L632 155.7L629 156.6L626.9 162.1L626.2 165.6L626.8 166.2L628.1 166.1L630.6 163.3L632.6 158.9L635.3 157.4L635.8 158.1L637.9 150.9L639.7 150.2L639.7 148.7L641.6 147.6L641 152.4L639.9 153.2L639 157.4L637.6 159.2L635.5 165.1L634.7 170.5L635.4 173.6L633.5 175.5L632.5 180.8L633.4 185.3L630.8 195.3L631.7 200.9L634.1 205.7L633.6 209.6L634.2 212.4L587 215.4L585.6 212.4L579.9 210.5L578.2 206.8L577.4 201.6L579.2 198.7L576.5 196.3L576.3 193.3L575.4 190.7L575.6 187.1L572.3 182.2L569.8 181.6L564.9 177.8L563.9 174.9L559.2 172.7L556.9 170.1L553.6 169.9L549.3 165.9L550.1 161.7L549.4 158.4L550.1 157.8L549.7 153.6L551.4 151.1L551.3 149.9L549.3 147.4L547.5 147.3L547.6 144L548.9 142.9L550.1 139.9L552.9 137.8L553.7 138L554.2 136.9L555.6 136.9L556.4 135.6L555.9 122.3L557.4 122.4L557.5 121L559 120.2Z"},
 WY:{n:"Wyoming",k:"ワイオミング",i:"Capital: Cheyenne. Nickname: Equality State. The least populous state.",t:"Cheyenne, Jackson Hole, Yellowstone, Grand Teton",o:"From a Lenape word meaning \"at the big river flat\" (Wyoming Valley, Pennsylvania).",c:[306.3,194.3],r:62.8,d:"M369.1 155.7L365.3 201L361.4 246.5L324.8 243.1L277.1 237.2L243.5 232.2L247.2 209.6L256 153.9L257.8 142L320.8 150.9Z"},
 };
-
-const US_CITIES={
-AL:[["Birmingham","バーミングハム"],["Montgomery","モンゴメリー"],["Mobile","モービル"],["Huntsville","ハンツビル"]],
-AK:[["Anchorage","アンカレッジ"],["Fairbanks","フェアバンクス"],["Juneau","ジュノー"],["Sitka","シトカ"]],
-AZ:[["Phoenix","フェニックス"],["Tucson","ツーソン"],["Scottsdale","スコッツデール"],["Flagstaff","フラッグスタッフ"]],
-AR:[["Little Rock","リトルロック"],["Hot Springs","ホットスプリングス"],["Bentonville","ベントンビル"],["Fort Smith","フォートスミス"]],
-CA:[["Los Angeles","ロサンゼルス"],["San Francisco","サンフランシスコ"],["San Diego","サンディエゴ"],["Sacramento","サクラメント"],["San Jose","サンノゼ"]],
-CO:[["Denver","デンバー"],["Boulder","ボルダー"],["Colorado Springs","コロラドスプリングス"],["Aspen","アスペン"]],
-CT:[["Hartford","ハートフォード"],["New Haven","ニューヘイブン"],["Stamford","スタンフォード"],["Bridgeport","ブリッジポート"]],
-DE:[["Dover","ドーバー"],["Rehoboth Beach","リホボスビーチ"],["Lewes","ルイス"]],
-FL:[["Miami","マイアミ"],["Orlando","オーランド"],["Tampa","タンパ"],["Jacksonville","ジャクソンビル"],["Key West","キーウェスト"]],
-GA:[["Atlanta","アトランタ"],["Savannah","サバンナ"],["Athens","アセンズ"],["Macon","メーコン"]],
-HI:[["Honolulu","ホノルル"],["Hilo","ヒロ"],["Lahaina","ラハイナ"],["Kailua-Kona","カイルア・コナ"]],
-ID:[["Boise","ボイシ"],["Idaho Falls","アイダホフォールズ"],["Coeur d'Alene","コーダレーン"],["Sun Valley","サンバレー"]],
-IL:[["Chicago","シカゴ"],["Peoria","ピオリア"],["Naperville","ネーパービル"],["Rockford","ロックフォード"]],
-IN:[["Indianapolis","インディアナポリス"],["Fort Wayne","フォートウェイン"],["South Bend","サウスベンド"],["Evansville","エバンズビル"]],
-IA:[["Des Moines","デモイン"],["Cedar Rapids","シーダーラピッズ"],["Davenport","ダベンポート"],["Iowa City","アイオワシティ"]],
-KS:[["Wichita","ウィチタ"],["Topeka","トピーカ"],["Overland Park","オーバーランドパーク"],["Lawrence","ローレンス"]],
-KY:[["Louisville","ルイビル"],["Lexington","レキシントン"],["Frankfort","フランクフォート"],["Bowling Green","ボウリンググリーン"]],
-LA:[["New Orleans","ニューオーリンズ"],["Baton Rouge","バトンルージュ"],["Lafayette","ラファイエット"],["Shreveport","シュリーブポート"]],
-ME:[["Bangor","バンゴー"],["Lewiston","ルイストン"],["Bar Harbor","バーハーバー"],["Kennebunkport","ケネバンクポート"]],
-MD:[["Baltimore","ボルチモア"],["Annapolis","アナポリス"],["Bethesda","ベセスダ"],["Frederick","フレデリック"]],
-MA:[["Boston","ボストン"],["Cambridge","ケンブリッジ"],["Worcester","ウースター"],["Plymouth","プリマス"]],
-MI:[["Detroit","デトロイト"],["Ann Arbor","アナーバー"],["Grand Rapids","グランドラピッズ"],["Lansing","ランシング"]],
-MN:[["Minneapolis","ミネアポリス"],["Saint Paul","セントポール"],["Duluth","ダルース"]],
-MS:[["Biloxi","ビロクシ"],["Tupelo","テューペロ"],["Gulfport","ガルフポート"],["Natchez","ナチェズ"]],
-MO:[["St. Louis","セントルイス"],["Branson","ブランソン"],["Jefferson City","ジェファーソンシティ"],["Independence","インディペンデンス"]],
-MT:[["Billings","ビリングス"],["Missoula","ミズーラ"],["Bozeman","ボーズマン"],["Helena","ヘレナ"]],
-NE:[["Omaha","オマハ"],["Lincoln","リンカーン"],["Grand Island","グランドアイランド"],["Kearney","カーニー"]],
-NV:[["Las Vegas","ラスベガス"],["Reno","リノ"],["Carson City","カーソンシティ"],["Henderson","ヘンダーソン"]],
-NH:[["Manchester","マンチェスター"],["Nashua","ナシュア"],["Concord","コンコード"]],
-NJ:[["Newark","ニューアーク"],["Jersey City","ジャージーシティ"],["Atlantic City","アトランティックシティ"],["Trenton","トレントン"],["Princeton","プリンストン"]],
-NM:[["Albuquerque","アルバカーキ"],["Santa Fe","サンタフェ"],["Las Cruces","ラスクルーセス"],["Roswell","ロズウェル"]],
-NY:[["New York City","ニューヨーク市"],["Buffalo","バッファロー"],["Albany","オールバニ"],["Syracuse","シラキュース"],["Ithaca","イサカ"]],
-NC:[["Charlotte","シャーロット"],["Raleigh","ローリー"],["Asheville","アッシュビル"],["Durham","ダーラム"]],
-ND:[["Fargo","ファーゴ"],["Bismarck","ビスマーク"],["Grand Forks","グランドフォークス"],["Minot","マイノット"]],
-OH:[["Cleveland","クリーブランド"],["Cincinnati","シンシナティ"],["Dayton","デイトン"],["Akron","アクロン"]],
-OK:[["Oklahoma City","オクラホマシティ"],["Tulsa","タルサ"],["Norman","ノーマン"],["Broken Arrow","ブロークンアロー"]],
-OR:[["Eugene","ユージーン"],["Bend","ベンド"],["Medford","メドフォード"],["Corvallis","コーバリス"]],
-PA:[["Philadelphia","フィラデルフィア"],["Pittsburgh","ピッツバーグ"],["Harrisburg","ハリスバーグ"],["Allentown","アレンタウン"],["Gettysburg","ゲティスバーグ"]],
-RI:[["Providence","プロビデンス"],["Newport","ニューポート"],["Warwick","ウォーウィック"],["Cranston","クランストン"]],
-SC:[["Myrtle Beach","マートルビーチ"],["Hilton Head","ヒルトンヘッド"],["Spartanburg","スパータンバーグ"],["Greenville","グリーンビル"]],
-SD:[["Sioux Falls","スーフォールズ"],["Rapid City","ラピッドシティ"],["Pierre","ピア"],["Deadwood","デッドウッド"]],
-TN:[["Nashville","ナッシュビル"],["Memphis","メンフィス"],["Knoxville","ノックスビル"],["Chattanooga","チャタヌーガ"]],
-TX:[["Houston","ヒューストン"],["Dallas","ダラス"],["Austin","オースティン"],["San Antonio","サンアントニオ"],["El Paso","エルパソ"]],
-UT:[["Salt Lake City","ソルトレイクシティ"],["Provo","プロボ"],["Park City","パークシティ"],["St. George","セントジョージ"]],
-VT:[["Burlington","バーリントン"],["Montpelier","モンペリエ"],["Stowe","ストウ"],["Rutland","ラトランド"]],
-VA:[["Richmond","リッチモンド"],["Norfolk","ノーフォーク"],["Virginia Beach","バージニアビーチ"],["Alexandria","アレクサンドリア"],["Williamsburg","ウィリアムズバーグ"]],
-WA:[["Seattle","シアトル"],["Spokane","スポケーン"],["Tacoma","タコマ"],["Olympia","オリンピア"],["Bellevue","ベルビュー"]],
-WV:[["Morgantown","モーガンタウン"],["Huntington","ハンティントン"],["Harpers Ferry","ハーパーズフェリー"],["Wheeling","ウィーリング"]],
-WI:[["Milwaukee","ミルウォーキー"],["Madison","マディソン"],["Green Bay","グリーンベイ"],["Appleton","アップルトン"]],
-WY:[["Cheyenne","シャイアン"],["Casper","キャスパー"],["Jackson Hole","ジャクソンホール"],["Laramie","ララミー"]],
+const US_CITIES={  // [名前, カタカナ, 地図 x, 地図 y]  (scripts/make_cities.py で生成)
+AL:[["Birmingham","バーミングハム",670.6,415.3],["Montgomery","モンゴメリー",682.6,440.5],["Mobile","モービル",652.8,481.7],["Huntsville","ハンツビル",671.8,387.3]],
+AK:[["Anchorage","アンカレッジ",112.3,544.3],["Fairbanks","フェアバンクス",117.8,514.9],["Juneau","ジュノー",176.9,556.1],["Sitka","シトカ",176.1,566.7]],
+AZ:[["Phoenix","フェニックス",197.3,399.7],["Tucson","ツーソン",213.3,430.8],["Scottsdale","スコッツデール",200.1,399.3],["Flagstaff","フラッグスタッフ",211.7,361.6]],
+AR:[["Little Rock","リトルロック",566.6,394.2],["Hot Springs","ホットスプリングス",552.5,400.4],["Bentonville","ベントンビル",530.4,358.1],["Fort Smith","フォートスミス",527.4,380.6]],
+CA:[["Los Angeles","ロサンゼルス",86.9,363.2],["San Francisco","サンフランシスコ",34.8,261.5],["San Diego","サンディエゴ",99.8,397.4],["Sacramento","サクラメント",55.6,248.1],["San Jose","サンノゼ",41.2,273.6]],
+CO:[["Denver","デンバー",342.9,273.9],["Boulder","ボルダー",338.6,267.2],["Colorado Springs","コロラドスプリングス",343.8,294.9],["Aspen","アスペン",310.0,283.1]],
+CT:[["Hartford","ハートフォード",885.7,187.2],["New Haven","ニューヘイブン",884.4,198.1],["Stamford","スタンフォード",875.6,206.4],["Bridgeport","ブリッジポート",880.5,201.9]],
+DE:[["Dover","ドーバー",852.1,256.2],["Rehoboth Beach","リホボスビーチ",861.8,264.4],["Lewes","ルイス",860.6,263.5]],
+FL:[["Miami","マイアミ",822.8,572.6],["Orlando","オーランド",788.9,514.5],["Tampa","タンパ",769.5,530.9],["Jacksonville","ジャクソンビル",777.3,475.2],["Key West","キーウェスト",794.4,604.3]],
+GA:[["Atlanta","アトランタ",714.9,405.1],["Savannah","サバンナ",782.1,434.2],["Athens","アセンズ",733.1,397.9],["Macon","メーコン",731.7,423.9]],
+HI:[["Honolulu","ホノルル",266.9,549.1],["Hilo","ヒロ",326.2,584.9],["Lahaina","ラハイナ",292.1,558.8],["Kailua-Kona","カイルア・コナ",306.9,586.8]],
+ID:[["Boise","ボイシ",170.2,157.6],["Idaho Falls","アイダホフォールズ",236.5,173.4],["Coeur d'Alene","コーダレーン",180.9,65.7],["Sun Valley","サンバレー",200.2,161.9]],
+IL:[["Chicago","シカゴ",638.2,226.1],["Peoria","ピオリア",607.3,255.8],["Naperville","ネーパービル",629.7,228.9],["Rockford","ロックフォード",613.2,219.1]],
+IN:[["Indianapolis","インディアナポリス",667.7,271.7],["Fort Wayne","フォートウェイン",681.8,240.0],["South Bend","サウスベンド",661.7,228.4],["Evansville","エバンズビル",647.1,315.1]],
+IA:[["Des Moines","デモイン",538.1,238.4],["Cedar Rapids","シーダーラピッズ",570.5,228.3],["Davenport","ダベンポート",589.3,237.9],["Iowa City","アイオワシティ",573.2,235.5]],
+KS:[["Wichita","ウィチタ",474.2,328.0],["Topeka","トピーカ",503.6,297.0],["Overland Park","オーバーランドパーク",521.3,298.5],["Lawrence","ローレンス",511.3,298.8]],
+KY:[["Louisville","ルイビル",678.4,305.6],["Lexington","レキシントン",701.0,307.9],["Frankfort","フランクフォート",694.1,305.0],["Bowling Green","ボウリンググリーン",669.3,335.6]],
+LA:[["New Orleans","ニューオーリンズ",614.4,501.3],["Baton Rouge","バトンルージュ",591.9,491.2],["Lafayette","ラファイエット",575.9,497.2],["Shreveport","シュリーブポート",540.8,445.7]],
+ME:[["Bangor","バンゴー",929.7,103.4],["Lewiston","ルイストン",911.7,125.1],["Bar Harbor","バーハーバー",941.1,109.7],["Kennebunkport","ケネバンクポート",912.1,142.5]],
+MD:[["Baltimore","ボルチモア",833.0,257.2],["Annapolis","アナポリス",836.5,263.8],["Bethesda","ベセスダ",826.0,265.9],["Frederick","フレデリック",818.8,257.3]],
+MA:[["Boston","ボストン",908.7,167.1],["Cambridge","ケンブリッジ",907.8,167.1],["Worcester","ウースター",897.3,172.5],["Plymouth","プリマス",917.3,174.2]],
+MI:[["Detroit","デトロイト",713.1,207.3],["Ann Arbor","アナーバー",701.9,209.9],["Grand Rapids","グランドラピッズ",668.2,198.3],["Lansing","ランシング",687.1,201.4]],
+MN:[["Minneapolis","ミネアポリス",541.8,161.0],["Saint Paul","セントポール",544.7,161.6],["Duluth","ダルース",558.8,119.3]],
+MS:[["Biloxi","ビロクシ",636.8,489.6],["Tupelo","テューペロ",633.7,401.5],["Gulfport","ガルフポート",632.9,490.5],["Natchez","ナチェズ",586.6,466.2]],
+MO:[["St. Louis","セントルイス",599.8,303.5],["Branson","ブランソン",548.1,351.5],["Jefferson City","ジェファーソンシティ",565.3,306.4],["Independence","インディペンデンス",525.6,295.9]],
+MT:[["Billings","ビリングス",300.6,130.4],["Missoula","ミズーラ",219.3,92.3],["Bozeman","ボーズマン",260.5,126.9],["Helena","ヘレナ",248.3,104.0]],
+NE:[["Omaha","オマハ",499.2,246.4],["Lincoln","リンカーン",486.1,256.7],["Grand Island","グランドアイランド",458.2,253.7],["Kearney","カーニー",445.5,258.4]],
+NV:[["Las Vegas","ラスベガス",153.0,328.1],["Reno","リノ",89.5,234.6],["Carson City","カーソンシティ",88.1,243.0],["Henderson","ヘンダーソン",155.3,331.6]],
+NH:[["Manchester","マンチェスター",898.5,154.9],["Nashua","ナシュア",899.7,159.8],["Concord","コンコード",896.0,150.4]],
+NJ:[["Newark","ニューアーク",866.9,215.8],["Jersey City","ジャージーシティ",868.7,215.6],["Atlantic City","アトランティックシティ",869.8,247.5],["Trenton","トレントン",859.7,229.6],["Princeton","プリンストン",860.5,226.2]],
+NM:[["Albuquerque","アルバカーキ",302.4,377.0],["Santa Fe","サンタフェ",316.8,364.5],["Las Cruces","ラスクルーセス",293.2,439.4],["Roswell","ロズウェル",337.9,419.4]],
+NY:[["New York City","ニューヨーク市",869.7,215.8],["Buffalo","バッファロー",779.5,183.8],["Albany","オールバニ",863.5,171.7],["Syracuse","シラキュース",823.0,171.5],["Ithaca","イサカ",820.2,186.3]],
+NC:[["Charlotte","シャーロット",775.4,362.3],["Raleigh","ローリー",812.9,343.1],["Asheville","アッシュビル",743.1,358.7],["Durham","ダーラム",807.4,339.2]],
+ND:[["Fargo","ファーゴ",485.7,118.5],["Bismarck","ビスマーク",423.5,118.2],["Grand Forks","グランドフォークス",482.2,94.8],["Minot","マイノット",417.2,85.8]],
+OH:[["Cleveland","クリーブランド",738.4,222.8],["Cincinnati","シンシナティ",697.9,283.8],["Dayton","デイトン",701.6,268.1],["Akron","アクロン",742.7,231.9]],
+OK:[["Oklahoma City","オクラホマシティ",470.2,378.8],["Tulsa","タルサ",498.2,363.5],["Norman","ノーマン",471.6,384.5],["Broken Arrow","ブロークンアロー",501.7,365.5]],
+OR:[["Eugene","ユージーン",63.7,120.4],["Bend","ベンド",91.6,128.1],["Medford","メドフォード",56.2,159.1],["Corvallis","コーバリス",64.4,108.5]],
+PA:[["Philadelphia","フィラデルフィア",854.2,237.2],["Pittsburgh","ピッツバーグ",770.8,242.2],["Harrisburg","ハリスバーグ",823.9,236.2],["Allentown","アレンタウン",845.9,223.8],["Gettysburg","ゲティスバーグ",820.0,247.3]],
+RI:[["Providence","プロビデンス",906.2,180.5],["Newport","ニューポート",909.7,187.4],["Warwick","ウォーウィック",906.7,183.2],["Cranston","クランストン",905.9,181.5]],
+SC:[["Myrtle Beach","マートルビーチ",817.0,390.9],["Hilton Head","ヒルトンヘッド",788.0,430.0],["Spartanburg","スパータンバーグ",756.5,371.8],["Greenville","グリーンビル",748.3,375.3]],
+SD:[["Sioux Falls","スーフォールズ",486.1,194.1],["Rapid City","ラピッドシティ",380.7,177.6],["Pierre","ピア",427.7,173.8],["Deadwood","デッドウッド",373.2,170.1]],
+TN:[["Nashville","ナッシュビル",665.1,355.1],["Memphis","メンフィス",607.4,382.9],["Knoxville","ノックスビル",717.3,353.9],["Chattanooga","チャタヌーガ",694.5,377.6]],
+TX:[["Houston","ヒューストン",510.4,509.2],["Dallas","ダラス",482.9,440.5],["Austin","オースティン",464.0,497.4],["San Antonio","サンアントニオ",448.8,516.4],["El Paso","エルパソ",296.9,452.7]],
+UT:[["Salt Lake City","ソルトレイクシティ",228.5,235.3],["Provo","プロボ",230.4,247.9],["Park City","パークシティ",234.7,238.9],["St. George","セントジョージ",184.7,312.6]],
+VT:[["Burlington","バーリントン",862.5,129.0],["Montpelier","モンペリエ",873.6,131.4],["Stowe","ストウ",870.7,127.2],["Rutland","ラトランド",871.0,147.3]],
+VA:[["Richmond","リッチモンド",826.6,299.4],["Norfolk","ノーフォーク",849.9,310.8],["Virginia Beach","バージニアビーチ",855.4,309.6],["Alexandria","アレクサンドリア",827.7,269.8],["Williamsburg","ウィリアムズバーグ",840.6,302.9]],
+WA:[["Seattle","シアトル",97.7,46.2],["Spokane","スポケーン",171.0,63.9],["Tacoma","タコマ",93.8,53.6],["Olympia","オリンピア",85.7,56.2],["Bellevue","ベルビュー",99.6,46.8]],
+WV:[["Morgantown","モーガンタウン",774.4,260.4],["Huntington","ハンティントン",735.8,294.5],["Harpers Ferry","ハーパーズフェリー",813.7,260.2],["Wheeling","ウィーリング",759.8,252.8]],
+WI:[["Milwaukee","ミルウォーキー",631.3,200.1],["Madison","マディソン",606.7,201.3],["Green Bay","グリーンベイ",626.6,166.6],["Appleton","アップルトン",620.7,173.1]],
+WY:[["Cheyenne","シャイアン",348.7,242.2],["Casper","キャスパー",327.9,200.4],["Jackson Hole","ジャクソンホール",257.1,177.0],["Laramie","ララミー",336.1,237.1]],
 };
 
 const ALL=Object.keys(US_STATES).filter(k=>k!=='DC');
@@ -231,7 +231,7 @@ let Q=null, VB0=[...US_VB], vb=[...US_VB], timer=null;
 function mapHTML(){return `<svg id="map" viewBox="${VB0.join(' ')}" role="img" aria-label="アメリカの地図">${Object.entries(US_STATES).map(([k,x])=>`<path data-s="${k}" d="${x.d}"/>`).join('')}<circle id="ring" r="14" hidden/><g id="capg" hidden><circle id="capdot" r="5"/><text id="captx"></text></g></svg>`;}
 function setVB(){const m=$('#map');m.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));fitCap();}
 const showEl=(e,on)=>{if(on)e.removeAttribute('hidden');else e.setAttribute('hidden','');};
-function fitCap(){const m=$('#map'),g=$('#capg');if(!m||!g||g.hasAttribute('hidden')||!Q)return;const u=vb[2]/(m.clientWidth||600),xy=CAPXY[Q.cur];if(!xy)return;const d=$('#capdot'),t=$('#captx');d.setAttribute('cx',xy[0]);d.setAttribute('cy',xy[1]);d.setAttribute('r',(5.5*u).toFixed(2));d.style.strokeWidth=(1.4*u).toFixed(2);
+function fitCap(){const m=$('#map'),g=$('#capg');if(!m||!g||g.hasAttribute('hidden')||!Q)return;const u=vb[2]/(m.clientWidth||600),xy=Q.xy;if(!xy)return;const d=$('#capdot'),t=$('#captx');d.setAttribute('cx',xy[0]);d.setAttribute('cy',xy[1]);d.setAttribute('r',(5.5*u).toFixed(2));d.style.strokeWidth=(1.4*u).toFixed(2);
   t.setAttribute('x',xy[0]+8*u);t.setAttribute('y',xy[1]-7*u);t.style.fontSize=(12*u).toFixed(2)+'px';t.style.strokeWidth=(3.2*u).toFixed(2)+'px';t.textContent=Q.capLabel||'';}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function zoomTo(cx,cy,sc){const w=VB0[2]/sc,h=VB0[3]/sc;vb=[clamp(cx-w/2,VB0[0],VB0[0]+VB0[2]-w),clamp(cy-h/2,VB0[1],VB0[1]+VB0[3]-h),w,h];setVB();}
@@ -271,35 +271,40 @@ function start(){
 const nameOf=k=>US_STATES[k].n, kataOf=k=>US_STATES[k].k;
 function distract(k,pool){const reg=regionOf(k);const same=shuffle(ALL.filter(x=>x!==k&&regionOf(x)===reg)),other=shuffle(ALL.filter(x=>x!==k&&regionOf(x)!==reg));return shuffle([...same.slice(0,2),...other]).slice(0,3);}
 function showQ(){
-  const k=Q.keys[Q.i];Q.cur=k;Q.wrong=0;Q.hint=0;Q.hs=0;Q.lock=false;
+  const k=Q.keys[Q.i];Q.cur=k;Q.xy=CAPXY[k];Q.wrong=0;if(Q.i>0)window.scrollTo(0,0);Q.hint=0;Q.hs=0;Q.lock=false;
   $('#cnt').textContent=`${Q.i+1} / ${Q.keys.length}`+(k in Q.res?'（もう一度）':'');
   Q.sel=-1;Q.capLabel='';showEl($('#capg'),false);$('#fb').hidden=true;$('#next').hidden=true;$('#ctl').className='row';$('#hint').hidden=false;$('#hints').innerHTML='';$('#hint').disabled=false;
   const m=$('#map');m.querySelectorAll('path.cur,path.flash,path.sel').forEach(p=>p.classList.remove('cur','flash','sel'));
   const st=US_STATES[k],p=m.querySelector(`path[data-s="${k}"]`),ring=$('#ring');
   if(cfg.mode==='tap'){showEl(ring,false);vb=[...VB0];setVB();
     $('#prompt').innerHTML=`<span style="font-size:1.5rem">${esc(st.n)}</span><small>${esc(st.k)} ・ 地図をクリック・タップ、または矢印キーで選んで Enter</small>`;$('#choices').innerHTML='';if(!Q.cs)Q.cs='KS';drawCursor(true);}
-  else{if(cfg.mode==='city'){showEl(ring,false);vb=[...VB0];setVB();const cs=US_CITIES[k],c=cs[Math.floor(Math.random()*cs.length)];Q.city=c[0];
-      $('#prompt').innerHTML=`<span style="font-size:1.5rem">${esc(c[0])}</span><small>${cfg.kata?esc(c[1])+' ・ ':''}この都市がある州は？</small>`;}
+  else{if(cfg.mode==='city'){showEl(ring,false);const cs=US_CITIES[k],c=cs[Math.floor(Math.random()*cs.length)];Q.city=c[0];Q.cityKata=c[1];Q.xy=[c[2],c[3]];Q.capLabel='';showEl($('#capg'),true);zoomTo(c[2],c[3],2.6);
+      $('#prompt').innerHTML=`<span style="font-size:1.35rem">赤い点にある都市は？</span><small>地図の赤い点の場所の名前を選んでください</small>`;}
     else{p.classList.add('cur');p.parentNode.insertBefore(p,ring);ring.setAttribute('cx',st.c[0]);ring.setAttribute('cy',st.c[1]);ring.setAttribute('r',Math.max(14,st.r*.7+8));showEl(ring,true);
     zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);
-    $('#prompt').textContent=cfg.mode==='name'?'光っている州の名前は？':`光っている州の州都は？`;}
-    let opts;if(cfg.mode==='name'||cfg.mode==='city'){opts=shuffle([k,...distract(k)]).map(x=>({key:x,t:nameOf(x),s:cfg.kata?kataOf(x):''}));}
+    $('#prompt').innerHTML=cfg.mode==='name'?'光っている州の名前は？':`光っている州の州都は？<small>赤い点が州都の場所です</small>`;
+    if(cfg.mode==='cap'){const xy=Q.xy;showEl($('#capg'),true);if(xy&&(xy[0]<vb[0]||xy[0]>vb[0]+vb[2]||xy[1]<vb[1]||xy[1]>vb[1]+vb[3]))zoomTo(xy[0],xy[1],VB0[2]/vb[2]);fitCap();}}
+    let opts;if(cfg.mode==='name'){opts=shuffle([k,...distract(k)]).map(x=>({key:x,t:nameOf(x),s:cfg.kata?kataOf(x):''}));}
+    else if(cfg.mode==='city'){opts=shuffle([k,...distract(k)]).map(x=>{const c=x===k?[Q.city,Q.cityKata]:US_CITIES[x][Math.floor(Math.random()*US_CITIES[x].length)];return {key:x,t:c[0],s:cfg.kata?c[1]:''};});}
     else{const ds=distract(k).filter(x=>CAP[x]!==CAP[k]);opts=shuffle([k,...ds]).map(x=>({key:x,t:CAP[x],s:''}));}
     $('#choices').innerHTML=opts.map(o=>`<button type="button" data-k="${o.key}">${esc(o.t)}${o.s?` <small>${esc(o.s)}</small>`:''}</button>`).join('');
     $('#choices').onclick=e=>{const b=e.target.closest('button');if(b&&!Q.lock)onChoose(b);};}
 }
-function hintList(k){const st=US_STATES[k],loc=['州都の位置（地図の赤い点と小さな文字）',cfg.mode==='cap'?'頭文字は '+CAP[k][0]:CAP[k],'cap'];
-  if(cfg.mode==='city')return [['地域',`${REGJ[regionOf(k)]}（${regionOf(k)}）`],['Nickname',NICK[k]+(NOTE[k]?'. '+NOTE[k]:'')],['同じ州のほかの都市',US_CITIES[k].filter(c=>c[0]!==Q.city).map(c=>c[0]).join(', ')||'（なし）'],['Famous places',st.t],['カタカナ（1 文字目）',[...st.k][0]+' ＿'.repeat([...st.k].length-1)]];
-  if(cfg.mode==='cap')return [loc,['Nickname',NICK[k]+(NOTE[k]?'. '+NOTE[k]:'')],['Famous places',st.t],['Name origin',st.o]];
-  return [loc,['Capital · Nickname',`${CAP[k]} · ${NICK[k]}`+(NOTE[k]?'. '+NOTE[k]:'')],['Famous places',st.t],['Name origin',st.o],['カタカナ（1 文字目）',[...st.k][0]+' ＿'.repeat([...st.k].length-1)]];}
-function giveHint(){if(Q.lock&&cfg.mode!=='tap')return;const L=hintList(Q.cur);if(Q.hs>=L.length)return;const [l,v,f]=L[Q.hs++];Q.hint=1;if(f==='cap'){showEl($('#capg'),true);Q.capLabel=cfg.mode==='cap'?CAP[Q.cur][0]+' …':CAP[Q.cur];const xy=CAPXY[Q.cur];if(xy&&(xy[0]<vb[0]||xy[0]>vb[0]+vb[2]||xy[1]<vb[1]||xy[1]>vb[1]+vb[3]))zoomTo(xy[0],xy[1],VB0[2]/vb[2]);fitCap();}$('#hints').insertAdjacentHTML('beforeend',`<div><span class="l">${esc(l)}</span>${esc(v)}</div>`);if(Q.hs>=L.length)$('#hint').disabled=true;}
+function hintList(k){const st=US_STATES[k],loc=['州都の位置（地図の赤い点と小さな文字）',CAP[k],'cap'],ini=[...st.k][0]+' ＿'.repeat([...st.k].length-1);
+  if(cfg.mode==='city')return [['頭文字',Q.city[0]+' …'],['地域',`${REGJ[regionOf(k)]}（${regionOf(k)}）`],['州（地図で光ります）',`${st.n}（${st.k}）`,'st'],['Nickname',NICK[k]+(NOTE[k]?'. '+NOTE[k]:'')],['同じ州のほかの都市',US_CITIES[k].filter(c=>c[0]!==Q.city).map(c=>c[0]).join(', ')||'（なし）']];
+  if(cfg.mode==='cap')return [['頭文字',''+CAP[k][0]+' …'],['Nickname',NICK[k]+(NOTE[k]?'. '+NOTE[k]:'')],['Famous places',st.t],['Name origin',st.o]];
+  return [loc,['Capital · Nickname',`${CAP[k]} · ${NICK[k]}`+(NOTE[k]?'. '+NOTE[k]:'')],['Famous places',st.t],['Name origin',st.o],['カタカナ（1 文字目）',ini]];}
+function giveHint(){if(Q.lock&&cfg.mode!=='tap')return;const L=hintList(Q.cur);if(Q.hs>=L.length)return;const [l,v,f]=L[Q.hs++];Q.hint=1;if(f==='st'){const sp=$('#map').querySelector(`path[data-s="${Q.cur}"]`),sr=$('#ring'),ss=US_STATES[Q.cur];sp.classList.add('cur');sp.parentNode.insertBefore(sp,sr);sr.setAttribute('cx',ss.c[0]);sr.setAttribute('cy',ss.c[1]);sr.setAttribute('r',Math.max(14,ss.r*.7+8));showEl(sr,true);}if(f==='cap'){showEl($('#capg'),true);Q.capLabel=cfg.mode==='cap'?CAP[Q.cur][0]+' …':CAP[Q.cur];const xy=Q.xy;if(xy&&(xy[0]<vb[0]||xy[0]>vb[0]+vb[2]||xy[1]<vb[1]||xy[1]>vb[1]+vb[3]))zoomTo(xy[0],xy[1],VB0[2]/vb[2]);fitCap();}$('#hints').insertAdjacentHTML('beforeend',`<div><span class="l">${esc(l)}</span>${esc(v)}</div>`);if(Q.hs>=L.length)$('#hint').disabled=true;}
 function addMiss(){Q.miss++;Q.wrong++;$('#ms').textContent=Q.miss;}
 function settle(clean){const k=Q.cur,m=$('#map'),p=m.querySelector(`path[data-s="${k}"]`);
   if(!(k in Q.res)){Q.res[k]={clean};statSave(k,clean);if(clean)Q.first=(Q.first||0)+1;else if(!Q.ranked)Q.keys.splice(Math.min(Q.i+5,Q.keys.length),0,k);}
   p.classList.remove('cur','flash');p.classList.add(clean?'ok':'ng');showEl($('#ring'),false);Q.lock=true;}
 function showFb(good){const k=Q.cur,st=US_STATES[k];const fb=$('#fb');fb.className='fb '+(good?'good':'bad');fb.hidden=false;
-  fb.innerHTML=`<b>${good?'正解！':'答えは'} ${esc(st.n)}（${esc(st.k)}）</b><span>州都 ${esc(CAP[k])} ・ ${esc(NICK[k])}</span>${cfg.mode==='city'?`<span>${esc(Q.city)} ほか、この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`:''}`;
-  if(cfg.mode==='city'){const r=$('#ring');r.setAttribute('cx',st.c[0]);r.setAttribute('cy',st.c[1]);r.setAttribute('r',Math.max(14,st.r*.7+8));showEl(r,true);zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);}}
+  fb.innerHTML=cfg.mode==='city'?`<b>${good?'正解！':'答えは'} ${esc(Q.city)}（${esc(Q.cityKata)}）</b><span>${esc(st.n)}（${esc(st.k)}）・州都 ${esc(CAP[k])}</span><span>この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`
+   :cfg.mode==='cap'?`<b>${good?'正解！':'答えは'} ${esc(CAP[k])}</b><span>${esc(st.n)}（${esc(st.k)}）・ ${esc(NICK[k])}</span>`
+   :`<b>${good?'正解！':'答えは'} ${esc(st.n)}（${esc(st.k)}）</b><span>州都 ${esc(CAP[k])} ・ ${esc(NICK[k])}</span>`;
+  if(cfg.mode==='city')zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);
+  try{fb.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
 function onChoose(b){const k=Q.cur,ok=b.dataset.k===k;Q.lock=true;
   [...$('#choices').children].forEach(x=>{x.disabled=true;if(x.dataset.k===k)x.classList.add('ok');});
   if(!ok){b.classList.add('ng');addMiss();}
