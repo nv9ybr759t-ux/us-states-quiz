@@ -51,6 +51,9 @@ select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12p
 .zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
 .zoom button{min-height:40px;min-width:40px;padding:0;font-size:1.2rem;opacity:.92}
 #map path.sel{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:5 3;fill:color-mix(in srgb,var(--accent) 30%,var(--p2))}
+#hw polyline{fill:none;stroke:var(--mute);stroke-width:1.6;opacity:.55;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
+#marks .hs{fill:var(--panel);stroke:var(--mute);stroke-width:1px;vector-effect:non-scaling-stroke}#marks .ht{fill:var(--fg);font-weight:700;stroke:none}
+.zoom button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 #marks .mk{stroke:var(--panel)}#marks .ok{fill:var(--ok)}#marks .ng{fill:var(--ng)}#marks .cand{fill:var(--mute)}#marks .cap{fill:var(--cur);stroke:var(--fg)}
 #marks text{fill:var(--fg);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-linejoin:round;pointer-events:none}
 #capdot{fill:#e0245e;stroke:#fff;stroke-width:1.2;pointer-events:none}#captx{fill:var(--fg);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
@@ -133,64 +136,103 @@ WV:{n:"West Virginia",k:"ウェストバージニア",i:"Capital: Charleston. Ni
 WI:{n:"Wisconsin",k:"ウィスコンシン",i:"Capital: Madison. Nickname: Badger State. A dairy state famous for cheese.",t:"Milwaukee, Madison, Green Bay (Packers)",o:"From a Miami word, possibly meaning \"river running through a red place\".",c:[594.6,165],r:50.4,d:"M641.9 146.3L642.2 144.7L643.9 144.9L642.9 146.9ZM635.6 150.4L636.2 150L636.5 151.2ZM584 113.3L585 111.5ZM583.2 116.2L584.4 115.4ZM581.2 115.2L583.1 114.1L582.8 115.3ZM579.6 117.2L580.8 115.8ZM579.8 114.4L580.7 115.4L579.9 115.5ZM579.1 113L581.1 112.2L581.8 113.3L582.5 112.6L582.7 113.4L580.9 114.6ZM579.2 118.5L581.8 116.3L582.6 116.9L579.3 119.2ZM576 114.1L576.8 113.7L576.8 114.6ZM560.2 121.1L563.3 121.4L578.3 114.6L579.7 116.1L577.8 119.2L578.4 120.4L577 122.8L580 121.6L580.2 120.5L582.7 122.4L585.3 123.1L588.3 124.2L590.3 128L606.7 131.4L611.9 133.8L614.5 134.2L616.1 133.4L622.7 135L623.2 136.3L622.3 137.4L623.1 138.1L624.6 137.7L628.2 140.2L627.6 140.9L628.4 141.7L627.7 142.6L628.4 144L627.3 147L629.3 147.5L630.2 146.5L631 147.6L629.9 151.5L632.4 153L632 155.7L629 156.6L626.9 162.1L626.2 165.6L626.8 166.2L628.1 166.1L630.6 163.3L632.6 158.9L635.3 157.4L635.8 158.1L637.9 150.9L639.7 150.2L639.7 148.7L641.6 147.6L641 152.4L639.9 153.2L639 157.4L637.6 159.2L635.5 165.1L634.7 170.5L635.4 173.6L633.5 175.5L632.5 180.8L633.4 185.3L630.8 195.3L631.7 200.9L634.1 205.7L633.6 209.6L634.2 212.4L587 215.4L585.6 212.4L579.9 210.5L578.2 206.8L577.4 201.6L579.2 198.7L576.5 196.3L576.3 193.3L575.4 190.7L575.6 187.1L572.3 182.2L569.8 181.6L564.9 177.8L563.9 174.9L559.2 172.7L556.9 170.1L553.6 169.9L549.3 165.9L550.1 161.7L549.4 158.4L550.1 157.8L549.7 153.6L551.4 151.1L551.3 149.9L549.3 147.4L547.5 147.3L547.6 144L548.9 142.9L550.1 139.9L552.9 137.8L553.7 138L554.2 136.9L555.6 136.9L556.4 135.6L555.9 122.3L557.4 122.4L557.5 121L559 120.2Z"},
 WY:{n:"Wyoming",k:"ワイオミング",i:"Capital: Cheyenne. Nickname: Equality State. The least populous state.",t:"Cheyenne, Jackson Hole, Yellowstone, Grand Teton",o:"From a Lenape word meaning \"at the big river flat\" (Wyoming Valley, Pennsylvania).",c:[306.3,194.3],r:62.8,d:"M369.1 155.7L365.3 201L361.4 246.5L324.8 243.1L277.1 237.2L243.5 232.2L247.2 209.6L256 153.9L257.8 142L320.8 150.9Z"},
 };
-const US_CITIES={  // [名前, カタカナ, 地図 x, 地図 y]  (scripts/make_cities.py で生成)
-AL:[["Birmingham","バーミングハム",670.6,415.3],["Montgomery","モンゴメリー",682.6,440.5],["Mobile","モービル",652.8,481.7],["Huntsville","ハンツビル",671.8,387.3]],
-AK:[["Anchorage","アンカレッジ",112.3,544.3],["Fairbanks","フェアバンクス",117.8,514.9],["Juneau","ジュノー",176.9,556.1],["Sitka","シトカ",176.1,566.7]],
-AZ:[["Phoenix","フェニックス",197.3,399.7],["Tucson","ツーソン",213.3,430.8],["Scottsdale","スコッツデール",200.1,399.3],["Flagstaff","フラッグスタッフ",211.7,361.6]],
-AR:[["Little Rock","リトルロック",566.6,394.2],["Hot Springs","ホットスプリングス",552.5,400.4],["Bentonville","ベントンビル",530.4,358.1],["Fort Smith","フォートスミス",527.4,380.6]],
-CA:[["Los Angeles","ロサンゼルス",86.9,363.2],["San Francisco","サンフランシスコ",34.8,261.5],["San Diego","サンディエゴ",99.8,397.4],["Sacramento","サクラメント",55.6,248.1],["San Jose","サンノゼ",41.2,273.6]],
-CO:[["Denver","デンバー",342.9,273.9],["Boulder","ボルダー",338.6,267.2],["Colorado Springs","コロラドスプリングス",343.8,294.9],["Aspen","アスペン",310.0,283.1]],
-CT:[["Hartford","ハートフォード",885.7,187.2],["New Haven","ニューヘイブン",884.4,198.1],["Stamford","スタンフォード",875.6,206.4],["Bridgeport","ブリッジポート",880.5,201.9]],
-DE:[["Dover","ドーバー",852.1,256.2],["Rehoboth Beach","リホボスビーチ",861.8,264.4],["Lewes","ルイス",860.6,263.5]],
-FL:[["Miami","マイアミ",822.8,572.6],["Orlando","オーランド",788.9,514.5],["Tampa","タンパ",769.5,530.9],["Jacksonville","ジャクソンビル",777.3,475.2],["Key West","キーウェスト",794.4,604.3]],
-GA:[["Atlanta","アトランタ",714.9,405.1],["Savannah","サバンナ",782.1,434.2],["Athens","アセンズ",733.1,397.9],["Macon","メーコン",731.7,423.9]],
-HI:[["Honolulu","ホノルル",266.9,549.1],["Hilo","ヒロ",326.2,584.9],["Lahaina","ラハイナ",292.1,558.8],["Kailua-Kona","カイルア・コナ",306.9,586.8]],
-ID:[["Boise","ボイシ",170.2,157.6],["Idaho Falls","アイダホフォールズ",236.5,173.4],["Coeur d'Alene","コーダレーン",180.9,65.7],["Sun Valley","サンバレー",200.2,161.9]],
-IL:[["Chicago","シカゴ",638.2,226.1],["Peoria","ピオリア",607.3,255.8],["Naperville","ネーパービル",629.7,228.9],["Rockford","ロックフォード",613.2,219.1]],
-IN:[["Indianapolis","インディアナポリス",667.7,271.7],["Fort Wayne","フォートウェイン",681.8,240.0],["South Bend","サウスベンド",661.7,228.4],["Evansville","エバンズビル",647.1,315.1]],
-IA:[["Des Moines","デモイン",538.1,238.4],["Cedar Rapids","シーダーラピッズ",570.5,228.3],["Davenport","ダベンポート",589.3,237.9],["Iowa City","アイオワシティ",573.2,235.5]],
-KS:[["Wichita","ウィチタ",474.2,328.0],["Topeka","トピーカ",503.6,297.0],["Overland Park","オーバーランドパーク",521.3,298.5],["Lawrence","ローレンス",511.3,298.8]],
-KY:[["Louisville","ルイビル",678.4,305.6],["Lexington","レキシントン",701.0,307.9],["Frankfort","フランクフォート",694.1,305.0],["Bowling Green","ボウリンググリーン",669.3,335.6]],
-LA:[["New Orleans","ニューオーリンズ",614.4,501.3],["Baton Rouge","バトンルージュ",591.9,491.2],["Lafayette","ラファイエット",575.9,497.2],["Shreveport","シュリーブポート",540.8,445.7]],
-ME:[["Bangor","バンゴー",929.7,103.4],["Lewiston","ルイストン",911.7,125.1],["Bar Harbor","バーハーバー",941.1,109.7],["Kennebunkport","ケネバンクポート",912.1,142.5]],
-MD:[["Baltimore","ボルチモア",833.0,257.2],["Annapolis","アナポリス",836.5,263.8],["Bethesda","ベセスダ",826.0,265.9],["Frederick","フレデリック",818.8,257.3]],
-MA:[["Boston","ボストン",908.7,167.1],["Cambridge","ケンブリッジ",907.8,167.1],["Worcester","ウースター",897.3,172.5],["Plymouth","プリマス",917.3,174.2]],
-MI:[["Detroit","デトロイト",713.1,207.3],["Ann Arbor","アナーバー",701.9,209.9],["Grand Rapids","グランドラピッズ",668.2,198.3],["Lansing","ランシング",687.1,201.4]],
-MN:[["Minneapolis","ミネアポリス",541.8,161.0],["Saint Paul","セントポール",544.7,161.6],["Duluth","ダルース",558.8,119.3]],
-MS:[["Biloxi","ビロクシ",636.8,489.6],["Tupelo","テューペロ",633.7,401.5],["Gulfport","ガルフポート",632.9,490.5],["Natchez","ナチェズ",586.6,466.2]],
-MO:[["St. Louis","セントルイス",599.8,303.5],["Branson","ブランソン",548.1,351.5],["Jefferson City","ジェファーソンシティ",565.3,306.4],["Independence","インディペンデンス",525.6,295.9]],
-MT:[["Billings","ビリングス",300.6,130.4],["Missoula","ミズーラ",219.3,92.3],["Bozeman","ボーズマン",260.5,126.9],["Helena","ヘレナ",248.3,104.0]],
-NE:[["Omaha","オマハ",499.2,246.4],["Lincoln","リンカーン",486.1,256.7],["Grand Island","グランドアイランド",458.2,253.7],["Kearney","カーニー",445.5,258.4]],
-NV:[["Las Vegas","ラスベガス",153.0,328.1],["Reno","リノ",89.5,234.6],["Carson City","カーソンシティ",88.1,243.0],["Henderson","ヘンダーソン",155.3,331.6]],
-NH:[["Manchester","マンチェスター",898.5,154.9],["Nashua","ナシュア",899.7,159.8],["Concord","コンコード",896.0,150.4]],
-NJ:[["Newark","ニューアーク",866.9,215.8],["Jersey City","ジャージーシティ",868.7,215.6],["Atlantic City","アトランティックシティ",869.8,247.5],["Trenton","トレントン",859.7,229.6],["Princeton","プリンストン",860.5,226.2]],
-NM:[["Albuquerque","アルバカーキ",302.4,377.0],["Santa Fe","サンタフェ",316.8,364.5],["Las Cruces","ラスクルーセス",293.2,439.4],["Roswell","ロズウェル",337.9,419.4]],
-NY:[["New York City","ニューヨーク市",869.7,215.8],["Buffalo","バッファロー",779.5,183.8],["Albany","オールバニ",863.5,171.7],["Syracuse","シラキュース",823.0,171.5],["Ithaca","イサカ",820.2,186.3]],
-NC:[["Charlotte","シャーロット",775.4,362.3],["Raleigh","ローリー",812.9,343.1],["Asheville","アッシュビル",743.1,358.7],["Durham","ダーラム",807.4,339.2]],
-ND:[["Fargo","ファーゴ",485.7,118.5],["Bismarck","ビスマーク",423.5,118.2],["Grand Forks","グランドフォークス",482.2,94.8],["Minot","マイノット",417.2,85.8]],
-OH:[["Cleveland","クリーブランド",738.4,222.8],["Cincinnati","シンシナティ",697.9,283.8],["Dayton","デイトン",701.6,268.1],["Akron","アクロン",742.7,231.9]],
-OK:[["Oklahoma City","オクラホマシティ",470.2,378.8],["Tulsa","タルサ",498.2,363.5],["Norman","ノーマン",471.6,384.5],["Broken Arrow","ブロークンアロー",501.7,365.5]],
-OR:[["Eugene","ユージーン",63.7,120.4],["Bend","ベンド",91.6,128.1],["Medford","メドフォード",56.2,159.1],["Corvallis","コーバリス",64.4,108.5]],
-PA:[["Philadelphia","フィラデルフィア",854.2,237.2],["Pittsburgh","ピッツバーグ",770.8,242.2],["Harrisburg","ハリスバーグ",823.9,236.2],["Allentown","アレンタウン",845.9,223.8],["Gettysburg","ゲティスバーグ",820.0,247.3]],
-RI:[["Providence","プロビデンス",906.2,180.5],["Newport","ニューポート",909.7,187.4],["Warwick","ウォーウィック",906.7,183.2],["Cranston","クランストン",905.9,181.5]],
-SC:[["Myrtle Beach","マートルビーチ",817.0,390.9],["Hilton Head","ヒルトンヘッド",788.0,430.0],["Spartanburg","スパータンバーグ",756.5,371.8],["Greenville","グリーンビル",748.3,375.3]],
-SD:[["Sioux Falls","スーフォールズ",486.1,194.1],["Rapid City","ラピッドシティ",380.7,177.6],["Pierre","ピア",427.7,173.8],["Deadwood","デッドウッド",373.2,170.1]],
-TN:[["Nashville","ナッシュビル",665.1,355.1],["Memphis","メンフィス",607.4,382.9],["Knoxville","ノックスビル",717.3,353.9],["Chattanooga","チャタヌーガ",694.5,377.6]],
-TX:[["Houston","ヒューストン",510.4,509.2],["Dallas","ダラス",482.9,440.5],["Austin","オースティン",464.0,497.4],["San Antonio","サンアントニオ",448.8,516.4],["El Paso","エルパソ",296.9,452.7]],
-UT:[["Salt Lake City","ソルトレイクシティ",228.5,235.3],["Provo","プロボ",230.4,247.9],["Park City","パークシティ",234.7,238.9],["St. George","セントジョージ",184.7,312.6]],
-VT:[["Burlington","バーリントン",862.5,129.0],["Montpelier","モンペリエ",873.6,131.4],["Stowe","ストウ",870.7,127.2],["Rutland","ラトランド",871.0,147.3]],
-VA:[["Richmond","リッチモンド",826.6,299.4],["Norfolk","ノーフォーク",849.9,310.8],["Virginia Beach","バージニアビーチ",855.4,309.6],["Alexandria","アレクサンドリア",827.7,269.8],["Williamsburg","ウィリアムズバーグ",840.6,302.9]],
-WA:[["Seattle","シアトル",97.7,46.2],["Spokane","スポケーン",171.0,63.9],["Tacoma","タコマ",93.8,53.6],["Olympia","オリンピア",85.7,56.2],["Bellevue","ベルビュー",99.6,46.8]],
-WV:[["Morgantown","モーガンタウン",774.4,260.4],["Huntington","ハンティントン",735.8,294.5],["Harpers Ferry","ハーパーズフェリー",813.7,260.2],["Wheeling","ウィーリング",759.8,252.8]],
-WI:[["Milwaukee","ミルウォーキー",631.3,200.1],["Madison","マディソン",606.7,201.3],["Green Bay","グリーンベイ",626.6,166.6],["Appleton","アップルトン",620.7,173.1]],
-WY:[["Cheyenne","シャイアン",348.7,242.2],["Casper","キャスパー",327.9,200.4],["Jackson Hole","ジャクソンホール",257.1,177.0],["Laramie","ララミー",336.1,237.1]],
+const US_CITIES={  // [名前, カタカナ, 地図 x, 地図 y, 説明]  (scripts/make_cities.py で生成)
+AL:[["Montgomery","モンゴメリー",682.6,440.5,"州都。1955年バス・ボイコット（ローザ・パークス）、公民権運動の中心"],["Birmingham","バーミングハム",670.6,415.3,"公民権運動の激戦地（1963年）。製鉄の街"],["Selma","セルマ",668.8,440.9,"1965年セルマ行進（血の日曜日）"],["Huntsville","ハンツビル",671.8,387.3,"NASAマーシャル宇宙飛行センター。ロケットの街"]],
+AK:[["Juneau","ジュノー",176.9,556.1,"州都。道路で他の都市とつながっていない"],["Anchorage","アンカレッジ",112.3,544.3,"アラスカ最大の都市"],["Fairbanks","フェアバンクス",117.8,514.9,"オーロラ観光の拠点"],["Sitka","シトカ",176.1,566.7,"1867年にロシアからアメリカへ領土が引き渡された町"]],
+AZ:[["Phoenix","フェニックス",197.3,399.7,"州都。NBAサンズ／MLBダイヤモンドバックス（NFLカーディナルズは近郊グレンデール）"],["Tucson","ツーソン",213.3,430.8,"サボテンの国立公園、砂漠の大学都市"],["Tombstone","トゥームストーン",228.6,444.9,"1881年OK牧場の決闘で有名な西部劇の町"],["Sedona","セドナ",208.4,368.7,"赤い岩山の観光地"],["Grand Canyon Village","グランドキャニオン・ビレッジ",206.1,340.7,"グランドキャニオン国立公園の観光拠点"],["Page","ペイジ",221.5,323.5,"アンテロープ・キャニオン、ホースシューベンド"]],
+AR:[["Little Rock","リトルロック",566.6,394.2,"州都。1957年セントラル高校の人種統合事件"],["Hot Springs","ホットスプリングス",552.5,400.4,"温泉の国立公園"]],
+CA:[["Sacramento","サクラメント",55.6,248.1,"州都。NBAキングス（MLBアスレチックスも一時本拠地）"],["Los Angeles","ロサンゼルス",86.9,363.2,"NFLラムズ・チャージャーズ／NBAレイカーズ・クリッパーズ／MLBドジャース。ハリウッド"],["San Francisco","サンフランシスコ",34.8,261.5,"NBAウォリアーズ／MLBジャイアンツ（NFL 49ersは近郊サンタクララ）。ゴールデンゲートブリッジ"],["San Diego","サンディエゴ",99.8,397.4,"MLBパドレス。海軍の街"],["Anaheim","アナハイム",91.8,369.3,"MLBエンゼルス、ディズニーランド"],["San Jose","サンノゼ",41.2,273.6,"シリコンバレーの中心"],["Yosemite Valley","ヨセミテ・バレー",83.2,275.1,"ヨセミテ国立公園"]],
+CO:[["Denver","デンバー",342.9,273.9,"州都。NFLブロンコス／NBAナゲッツ／MLBロッキーズ。標高1マイルの街"],["Aspen","アスペン",310.0,283.1,"高級スキーリゾート"],["Colorado Springs","コロラドスプリングス",343.8,294.9,"空軍士官学校、パイクスピーク"],["Boulder","ボルダー",338.6,267.2,"コロラド大学の街"],["Estes Park","エステスパーク",335.2,258.4,"ロッキーマウンテン国立公園の入口"]],
+CT:[["Hartford","ハートフォード",885.7,187.2,"州都。保険会社の街、マーク・トウェインの家"],["New Haven","ニューヘイブン",884.4,198.1,"イェール大学"]],
+DE:[["Dover","ドーバー",852.1,256.2,"州都。ドーバー国際スピードウェイ（NASCAR）"],["Wilmington","ウィルミントン",848.8,243.3,"デュポン社の本拠地、バイデン大統領の地元"]],
+FL:[["Tallahassee","タラハシー",726.3,479.7,"州都。フロリダ州立大学"],["Miami","マイアミ",822.8,572.6,"NFLドルフィンズ／NBAヒート／MLBマーリンズ"],["Orlando","オーランド",788.9,514.5,"NBAマジック。ウォルト・ディズニー・ワールド"],["Tampa","タンパ",769.5,530.9,"NFLバッカニアーズ／MLBレイズ"],["Jacksonville","ジャクソンビル",777.3,475.2,"NFLジャガーズ"],["Key West","キーウェスト",794.4,604.3,"アメリカ本土最南端、ヘミングウェイの家"],["Cape Canaveral","ケープカナベラル",804.9,515.4,"NASAケネディ宇宙センター、ロケット打ち上げ"],["St. Augustine","セントオーガスティン",785.6,483.8,"1565年建設、アメリカ最古のヨーロッパ系都市"]],
+GA:[["Atlanta","アトランタ",714.9,405.1,"州都。NFLファルコンズ／NBAホークス／MLBブレーブス。CNN、コカ・コーラ、1996年五輪"],["Savannah","サバンナ",782.1,434.2,"歴史地区と広場の街"],["Augusta","オーガスタ",760.8,405.3,"ゴルフのマスターズ開催地"]],
+HI:[["Honolulu","ホノルル",266.9,549.1,"州都。近くの真珠湾が1941年に攻撃された"],["Hilo","ヒロ",326.2,584.9,"ハワイ島、キラウエア火山の拠点"],["Lahaina","ラハイナ",292.1,558.8,"マウイ島の歴史的な町（2023年に山火事）"]],
+ID:[["Boise","ボイシ",170.2,157.6,"州都。青い人工芝のボイシ州立大"],["Sun Valley","サンバレー",200.2,161.9,"アメリカ初期のスキーリゾート"]],
+IL:[["Springfield","スプリングフィールド",607.6,276.2,"州都。リンカーンが住んだ町"],["Chicago","シカゴ",638.2,226.1,"NFLベアーズ／NBAブルズ／MLBカブス・ホワイトソックス。ウィリス・タワー"]],
+IN:[["Indianapolis","インディアナポリス",667.7,271.7,"州都。NFLコルツ／NBAペイサーズ。インディ500"],["South Bend","サウスベンド",661.7,228.4,"ノートルダム大学"]],
+IA:[["Des Moines","デモイン",538.1,238.4,"州都。大統領選の党員集会（コーカス）"],["Dyersville","ダイアーズビル",578.8,216.5,"映画『フィールド・オブ・ドリームス』の野球場"]],
+KS:[["Topeka","トピーカ",503.6,297.0,"州都。1954年ブラウン判決（学校の人種分離は違憲）"],["Dodge City","ドッジシティ",426.6,325.3,"西部開拓時代のカウボーイの町"],["Wichita","ウィチタ",474.2,328.0,"航空機産業の街"]],
+KY:[["Frankfort","フランクフォート",694.1,305.0,"州都。バーボンの産地"],["Louisville","ルイビル",678.4,305.6,"ケンタッキー・ダービー（チャーチルダウンズ競馬場）"],["Lexington","レキシントン",701.0,307.9,"競走馬の牧場地帯"],["Fort Knox","フォートノックス",675.7,314.2,"アメリカの金塊貯蔵所"]],
+LA:[["Baton Rouge","バトンルージュ",591.9,491.2,"州都。ルイジアナ州立大学（LSU）"],["New Orleans","ニューオーリンズ",614.4,501.3,"NFLセインツ／NBAペリカンズ。ジャズの発祥地、マルディグラ、2005年ハリケーン・カトリーナ"]],
+ME:[["Augusta","オーガスタ",917.1,118.6,"州都（ジョージア州のオーガスタとは別）"],["Bar Harbor","バーハーバー",941.1,109.7,"アカディア国立公園の入口"],["Kennebunkport","ケネバンクポート",912.1,142.5,"ブッシュ家の別荘がある港町"]],
+MD:[["Annapolis","アナポリス",836.5,263.8,"州都。海軍士官学校"],["Baltimore","ボルチモア",833.0,257.2,"NFLレイブンズ／MLBオリオールズ。国歌が生まれたマクヘンリー要塞"]],
+MA:[["Boston","ボストン",908.7,167.1,"州都。NBAセルティックス／MLBレッドソックス（NFLペイトリオッツは近郊フォックスボロ）。1773年ボストン茶会事件"],["Plymouth","プリマス",917.3,174.2,"1620年ピルグリム・ファーザーズの上陸地"],["Salem","セーラム",910.3,162.9,"1692年魔女裁判（オレゴン州の州都セーラムとは別）"],["Cambridge","ケンブリッジ",907.8,167.1,"ハーバード大学、MIT"]],
+MI:[["Lansing","ランシング",687.1,201.4,"州都。ミシガン州立大学"],["Detroit","デトロイト",713.1,207.3,"NFLライオンズ／NBAピストンズ／MLBタイガース。自動車産業、モータウン"],["Mackinac Island","マキナック島",677.6,131.1,"車が走れない島（馬車のみ）"],["Ann Arbor","アナーバー",701.9,209.9,"ミシガン大学"]],
+MN:[["Saint Paul","セントポール",544.7,161.6,"州都。ミネアポリスの双子都市"],["Minneapolis","ミネアポリス",541.8,161.0,"NFLバイキングス／NBAティンバーウルブズ／MLBツインズ"],["Duluth","ダルース",558.8,119.3,"スペリオル湖の港"],["Rochester","ロチェスター",555.4,182.4,"メイヨー・クリニック"],["Bloomington","ブルーミントン",542.3,163.9,"モール・オブ・アメリカ"]],
+MS:[["Jackson","ジャクソン",609.0,448.1,"州都"],["Tupelo","テュペロ",633.7,401.5,"エルビス・プレスリーの生誕地"],["Vicksburg","ビックスバーグ",595.6,447.7,"1863年南北戦争の包囲戦"],["Biloxi","ビロクシ",636.8,489.6,"メキシコ湾岸のカジノとビーチ"]],
+MO:[["Jefferson City","ジェファーソンシティ",565.3,306.4,"州都"],["St. Louis","セントルイス",599.8,303.5,"MLBカージナルス。ゲートウェイ・アーチ"],["Kansas City","カンザスシティ",522.8,295.7,"NFLチーフス／MLBロイヤルズ。バーベキュー"],["Branson","ブランソン",548.1,351.5,"ショーの観光地"],["Hannibal","ハンニバル",578.2,279.9,"マーク・トウェインの少年時代の町"]],
+MT:[["Helena","ヘレナ",248.3,104.0,"州都。ゴールドラッシュの町"],["Billings","ビリングス",300.6,130.4,"モンタナ州最大の都市"],["Bozeman","ボーズマン",260.5,126.9,"イエローストーン観光の拠点"],["Little Bighorn","リトルビッグホーン",316.9,137.3,"1876年カスター将軍が敗れた戦場"],["West Glacier","ウェストグレーシャー",226.5,56.5,"グレイシャー国立公園の入口"]],
+NE:[["Lincoln","リンカーン",486.1,256.7,"州都。ネブラスカ大学"],["Omaha","オマハ",499.2,246.4,"バフェットのバークシャー・ハサウェイ、大学野球World Series"]],
+NV:[["Carson City","カーソンシティ",88.1,243.0,"州都"],["Las Vegas","ラスベガス",153.0,328.1,"NFLレイダース、NHLゴールデンナイツ。カジノ（MLBアスレチックスが2028年に移転予定）"],["Reno","リノ",89.5,234.6,"カジノとスキーの町"],["Hoover Dam","フーバーダム",159.5,332.9,"1936年完成の巨大ダム"]],
+NH:[["Concord","コンコード",896.0,150.4,"州都"],["Manchester","マンチェスター",898.5,154.9,"州最大の都市。大統領予備選で注目"],["Portsmouth","ポーツマス",909.2,150.1,"1905年日露戦争を終わらせたポーツマス条約"]],
+NJ:[["Trenton","トレントン",859.7,229.6,"州都。独立戦争のトレントンの戦い（1776年）"],["Newark","ニューアーク",866.9,215.8,"州最大の都市、空港"],["East Rutherford","イーストラザフォード",868.1,213.8,"NFLジャイアンツ・ジェッツの本拠地（ニューヨークではなくNJ）"],["Atlantic City","アトランティックシティ",869.8,247.5,"カジノ、モノポリーの地名"],["Princeton","プリンストン",860.5,226.2,"プリンストン大学、アインシュタインが晩年を過ごした町"]],
+NM:[["Santa Fe","サンタフェ",316.8,364.5,"州都。アメリカ最高地の州都、アドビ建築"],["Albuquerque","アルバカーキ",302.4,377.0,"バルーン・フィエスタ、ドラマ『ブレイキング・バッド』"],["Roswell","ロズウェル",337.9,419.4,"1947年UFO墜落の噂"],["Los Alamos","ロスアラモス",310.6,359.5,"原爆を開発したマンハッタン計画の研究所"]],
+NY:[["Albany","オールバニ",863.5,171.7,"州都"],["New York City","ニューヨーク市",869.7,215.8,"NBAニックス・ネッツ／MLBヤンキース・メッツ。自由の女神、2001年9月11日の同時多発テロ"],["Buffalo","バッファロー",779.5,183.8,"NFLビルズ（本拠地は近郊オーチャードパーク）"],["Niagara Falls","ナイアガラフォールズ",775.7,179.8,"ナイアガラの滝"],["West Point","ウェストポイント",866.9,200.5,"陸軍士官学校"],["Seneca Falls","セネカフォールズ",813.1,176.8,"1848年女性の権利を訴えた会議"]],
+NC:[["Raleigh","ローリー",812.9,343.1,"州都。リサーチ・トライアングルパーク"],["Charlotte","シャーロット",775.4,362.3,"NFLパンサーズ／NBAホーネッツ。大手銀行、NASCAR"],["Kitty Hawk","キティホーク",864.1,326.3,"1903年ライト兄弟の初飛行"],["Asheville","アッシュビル",743.1,358.7,"ビルトモア邸、ブルーリッジ山脈"],["Greensboro","グリーンズボロ",791.1,340.2,"1960年ランチカウンター座り込み（公民権運動）"]],
+ND:[["Bismarck","ビスマーク",423.5,118.2,"州都"],["Fargo","ファーゴ",485.7,118.5,"映画『ファーゴ』のタイトル。州最大の都市"],["Medora","メドラ",381.1,113.2,"セオドア・ルーズベルト国立公園の入口"]],
+OH:[["Columbus","コロンバス",721.4,260.9,"州都。オハイオ州立大学"],["Cleveland","クリーブランド",738.4,222.8,"NFLブラウンズ／NBAキャバリアーズ／MLBガーディアンズ。ロックの殿堂"],["Cincinnati","シンシナティ",697.9,283.8,"NFLベンガルズ／MLBレッズ"],["Dayton","デイトン",701.6,268.1,"ライト兄弟の故郷"],["Canton","キャントン",746.0,237.8,"プロフットボール殿堂"]],
+OK:[["Oklahoma City","オクラホマシティ",470.2,378.8,"州都。NBAサンダー。1995年爆破テロ事件"],["Tulsa","タルサ",498.2,363.5,"石油の街、ルート66"]],
+OR:[["Salem","セーラム",70.2,101.2,"州都（マサチューセッツ州のセーラムとは別）"],["Portland","ポートランド",79.4,90.2,"NBAトレイルブレイザーズ。ナイキ本社は近郊"],["Eugene","ユージーン",63.7,120.4,"オレゴン大学、陸上競技の聖地"],["Astoria","アストリア",66.2,70.5,"1805年ルイス＆クラーク探検隊が太平洋に到達"]],
+PA:[["Harrisburg","ハリスバーグ",823.9,236.2,"州都。1979年スリーマイル島原発事故が近い"],["Philadelphia","フィラデルフィア",854.2,237.2,"NFLイーグルス／NBAセブンティシクサーズ／MLBフィリーズ。1776年独立宣言、自由の鐘"],["Pittsburgh","ピッツバーグ",770.8,242.2,"NFLスティーラーズ／MLBパイレーツ。鉄鋼の街"],["Gettysburg","ゲティスバーグ",820.0,247.3,"1863年南北戦争の激戦、リンカーンの演説"],["Hershey","ハーシー",827.7,234.9,"ハーシーのチョコレートの町"]],
+RI:[["Providence","プロビデンス",906.2,180.5,"州都。ブラウン大学"],["Newport","ニューポート",909.7,187.4,"富豪の大邸宅、ヨットレース"]],
+SC:[["Columbia","コロンビア",776.3,390.7,"州都"],["Charleston","チャールストン",801.3,414.8,"1861年南北戦争がサムター要塞で始まった"],["Myrtle Beach","マートルビーチ",817.0,390.9,"東海岸有数のビーチリゾート"]],
+SD:[["Pierre","ピア",427.7,173.8,"州都。発音は「ピア」"],["Rapid City","ラピッドシティ",380.7,177.6,"ラシュモア山観光の拠点"],["Mount Rushmore","ラシュモア山",376.6,181.8,"4人の大統領の巨大な顔の彫刻"],["Deadwood","デッドウッド",373.2,170.1,"ワイルド・ビル・ヒコックが撃たれた西部の町"],["Sioux Falls","スーフォールズ",486.1,194.1,"州最大の都市"]],
+TN:[["Nashville","ナッシュビル",665.1,355.1,"州都。NFLタイタンズ。カントリー音楽の中心"],["Memphis","メンフィス",607.4,382.9,"NBAグリズリーズ。エルビスのグレイスランド、1968年キング牧師暗殺"],["Knoxville","ノックスビル",717.3,353.9,"テネシー大学"],["Gatlinburg","ガトリンバーグ",725.4,358.6,"グレート・スモーキー山脈国立公園の入口"]],
+TX:[["Austin","オースティン",464.0,497.4,"州都。「ライブ音楽の首都」、テック企業が集まる"],["Houston","ヒューストン",510.4,509.2,"NFLテキサンズ／NBAロケッツ／MLBアストロズ。NASAジョンソン宇宙センター"],["Dallas","ダラス",482.9,440.5,"NBAマーベリックス。1963年ケネディ大統領暗殺（NFLカウボーイズは近郊アーリントン）"],["San Antonio","サンアントニオ",448.8,516.4,"NBAスパーズ。1836年アラモの戦い"],["Arlington","アーリントン",477.0,441.3,"NFLカウボーイズ／MLBレンジャーズの本拠地（バージニア州のアーリントンとは別）"],["El Paso","エルパソ",296.9,452.7,"メキシコ国境の町"]],
+UT:[["Salt Lake City","ソルトレイクシティ",228.5,235.3,"州都。NBAジャズ。モルモン教の中心、2002年五輪"],["Park City","パークシティ",234.7,238.9,"サンダンス映画祭"],["Moab","モアブ",260.8,291.1,"アーチーズ国立公園の拠点"]],
+VT:[["Montpelier","モンペリエ",873.6,131.4,"州都。アメリカで最も人口の少ない州都"],["Burlington","バーリントン",862.5,129.0,"州最大の都市、シャンプレーン湖"]],
+VA:[["Richmond","リッチモンド",826.6,299.4,"州都。南北戦争時の南部連合の首都"],["Williamsburg","ウィリアムズバーグ",840.6,302.9,"植民地時代を再現した町"],["Arlington","アーリントン",826.5,268.1,"国防総省（ペンタゴン）、アーリントン国立墓地（テキサス州のアーリントンとは別）"],["Norfolk","ノーフォーク",849.9,310.8,"世界最大の海軍基地"],["Appomattox","アポマトックス",803.0,308.1,"1865年リー将軍が降伏、南北戦争の終わり"],["Charlottesville","シャーロッツビル",806.3,291.9,"ジェファーソンのモンティセロ、バージニア大学"]],
+WA:[["Olympia","オリンピア",85.7,56.2,"州都"],["Seattle","シアトル",97.7,46.2,"NFLシーホークス／MLBマリナーズ。スペースニードル、ボーイング、アマゾン"],["Spokane","スポケーン",171.0,63.9,"州東部の中心都市"],["Redmond","レドモンド",101.2,45.8,"マイクロソフト本社"],["Mount St. Helens","セントヘレンズ山",91.0,77.7,"1980年の大噴火"]],
+WV:[["Charleston","チャールストン",750.3,293.9,"州都（サウスカロライナ州のチャールストンとは別）"],["Harpers Ferry","ハーパーズフェリー",813.7,260.2,"1859年ジョン・ブラウンの武装蜂起"],["Morgantown","モーガンタウン",774.4,260.4,"ウェストバージニア大学"]],
+WI:[["Madison","マディソン",606.7,201.3,"州都。ウィスコンシン大学"],["Milwaukee","ミルウォーキー",631.3,200.1,"NBAバックス／MLBブルワーズ。ビールとハーレー・ダビッドソン"],["Green Bay","グリーンベイ",626.6,166.6,"NFLパッカーズ（市民が株主の球団）"],["Wisconsin Dells","ウィスコンシン・デルズ",599.8,189.0,"ウォーターパークの観光地"]],
+WY:[["Cheyenne","シャイアン",348.7,242.2,"州都。ロデオのフロンティア・デイズ"],["Jackson Hole","ジャクソンホール",257.1,177.0,"グランドティトン国立公園、スキーリゾート"],["Cody","コディ",288.0,157.4,"バッファロー・ビルが創った町"],["Old Faithful","オールド・フェイスフル",259.5,154.8,"イエローストーンの間欠泉"]],
 };
+const US_HW=[  // [番号, [[x,y],...]]  州間高速道路の概略（scripts/make_cities.py で生成）
+["5",[[101.0,401.6],[86.9,363.2],[80.1,339.2],[73.4,328.1],[63.5,293.6],[54.5,262.8],[55.6,248.1],[53.0,199.6],[56.2,159.1],[63.7,120.4],[79.4,90.2],[85.7,56.2],[97.7,46.2],[102.5,21.0],[100.1,14.5]]],
+["8",[[100.9,397.6],[129.8,402.3],[146.8,408.1],[201.1,413.6]]],
+["10",[[82.1,363.0],[86.9,363.2],[104.2,366.1],[116.5,375.1],[151.3,387.5],[197.3,399.7],[213.3,430.8],[256.6,434.2],[293.2,439.4],[296.9,452.7],[364.6,478.8],[448.8,516.4],[510.4,509.2],[535.3,501.6],[552.4,497.8],[591.9,491.2],[614.4,501.3],[636.8,489.6],[652.8,481.7],[669.2,486.4],[726.3,479.7],[777.3,475.2]]],
+["15",[[100.9,397.6],[104.2,366.1],[113.3,349.4],[153.0,328.1],[184.7,312.6],[228.5,235.3],[227.4,186.4],[236.5,173.4],[238.4,115.8],[248.3,104.0],[263.0,85.6],[258.2,62.0],[258.6,50.7]]],
+["17",[[197.3,399.7],[211.7,361.6]]],
+["20",[[353.7,465.8],[381.7,454.6],[427.0,446.7],[472.8,441.0],[482.9,440.5],[540.8,445.7],[609.0,448.1],[637.0,444.8],[670.6,415.3],[714.9,405.1],[760.8,405.3],[776.3,390.7],[799.0,382.3]]],
+["25",[[293.2,439.4],[302.4,377.0],[316.8,364.5],[346.5,339.5],[346.3,308.0],[342.9,273.9],[343.1,254.6],[348.7,242.2],[327.9,200.4],[325.3,166.2]]],
+["30",[[482.9,440.5],[534.7,425.3],[566.6,394.2]]],
+["35",[[427.3,559.2],[448.8,516.4],[464.0,497.4],[475.9,468.4],[481.0,440.4],[470.2,378.8],[474.2,328.0],[522.8,295.7],[538.1,238.4],[541.8,161.0],[558.8,119.3]]],
+["40",[[113.3,349.4],[156.8,359.7],[211.7,361.6],[302.4,377.0],[391.0,381.5],[470.2,378.8],[527.4,380.6],[566.6,394.2],[607.4,382.9],[665.1,355.1],[717.3,353.9],[743.1,358.7],[791.1,340.2],[812.9,343.1],[832.2,375.6]]],
+["44",[[451.5,414.1],[470.2,378.8],[498.2,363.5],[524.7,341.9],[546.5,338.5],[599.8,303.5]]],
+["45",[[482.9,440.5],[510.4,509.2],[521.8,519.6]]],
+["55",[[614.4,501.3],[609.0,448.1],[607.4,382.9],[599.8,303.5],[607.6,276.2],[638.2,226.1]]],
+["57",[[638.2,226.1],[631.3,267.1],[623.5,322.6],[613.2,342.8]]],
+["64",[[599.8,303.5],[678.4,305.6],[701.0,307.9],[750.3,293.9],[826.6,299.4],[849.9,310.8]]],
+["65",[[652.8,481.7],[682.6,440.5],[670.6,415.3],[665.1,355.1],[678.4,305.6],[667.7,271.7],[643.5,232.0]]],
+["69",[[647.1,315.1],[667.7,271.7],[681.8,240.0],[687.1,201.4],[721.5,191.4]]],
+["70",[[209.7,282.2],[279.7,282.3],[342.9,273.9],[469.8,301.6],[503.6,297.0],[522.8,295.7],[562.1,298.1],[599.8,303.5],[667.7,271.7],[721.4,260.9],[759.8,252.8],[770.8,242.2],[802.1,246.8],[833.0,257.2]]],
+["71",[[678.4,305.6],[697.9,283.8],[721.4,260.9],[738.4,222.8]]],
+["75",[[820.5,572.9],[788.9,569.3],[769.5,530.9],[771.8,502.2],[731.7,423.9],[714.9,405.1],[694.5,377.6],[717.3,353.9],[701.0,307.9],[697.9,283.8],[701.6,268.1],[707.1,223.8],[713.1,207.3],[700.6,193.3],[679.0,149.6],[680.1,115.9]]],
+["76",[[854.2,237.2],[823.9,236.2],[802.1,246.8],[770.8,242.2]]],
+["77",[[776.3,390.7],[775.4,362.3],[764.9,324.1],[750.3,293.9],[748.3,272.9],[742.7,231.9],[738.4,222.8]]],
+["79",[[750.3,293.9],[774.4,260.4],[770.8,242.2],[762.6,204.3]]],
+["80",[[35.1,261.6],[55.6,248.1],[89.5,234.6],[132.0,211.0],[228.5,235.3],[276.4,223.5],[348.7,242.2],[417.2,247.1],[486.1,256.7],[499.2,246.4],[538.1,238.4],[573.2,235.5],[638.2,226.1],[707.1,223.8],[738.4,222.8],[757.2,229.1],[794.4,224.2],[834.9,215.6],[849.6,214.3],[869.9,212.5]]],
+["81",[[726.5,351.3],[783.8,313.6],[797.8,283.7],[806.9,264.7],[823.9,236.2],[838.8,206.4],[831.6,191.8],[823.0,171.5],[822.4,150.1],[819.3,142.4]]],
+["84",[[79.4,90.2],[102.8,94.9],[140.0,102.8],[170.2,157.6],[193.4,187.0],[204.2,189.6],[228.9,224.7]]],
+["84",[[855.0,203.5],[865.7,198.2],[875.3,198.5],[885.7,187.2],[893.7,177.2],[908.7,167.1]]],
+["85",[[682.6,440.5],[714.9,405.1],[748.3,375.3],[775.4,362.3],[791.1,340.2],[807.4,339.2],[828.7,306.3]]],
+["87",[[870.8,212.3],[863.5,171.7],[857.6,125.3],[856.0,118.5]]],
+["90",[[97.6,46.5],[171.0,63.9],[219.3,92.3],[238.4,115.8],[260.5,126.9],[300.6,130.4],[322.3,155.5],[380.7,177.6],[486.1,194.1],[541.0,191.3],[575.6,186.5],[606.7,201.3],[638.2,226.1],[643.5,232.0],[661.7,228.4],[707.1,223.8],[738.4,222.8],[762.6,204.3],[779.5,183.8],[823.0,171.5],[863.5,171.7],[908.7,167.1]]],
+["91",[[884.4,198.1],[885.7,187.2],[885.4,179.3],[881.7,162.5],[881.5,125.7],[876.9,113.2]]],
+["94",[[300.6,130.4],[423.5,118.2],[485.7,118.5],[541.8,161.0],[570.3,163.7],[606.7,201.3],[631.3,200.1],[638.2,226.1],[671.2,213.4],[701.9,209.9],[713.1,207.3],[721.5,191.4]]],
+["95",[[822.8,572.6],[777.3,475.2],[782.1,434.2],[799.0,382.3],[811.6,360.3],[826.6,299.4],[827.4,267.5],[833.0,257.2],[848.8,243.3],[854.2,237.2],[869.6,214.9],[884.4,198.1],[906.2,180.5],[908.7,167.1],[909.2,150.1],[913.6,135.0],[929.7,103.4],[935.2,70.3]]],
+["4",[[769.5,530.9],[788.9,514.5],[793.7,498.4]]],
+["24",[[694.5,377.6],[665.1,355.1],[630.5,337.0],[623.5,322.6]]],
+["26",[[801.3,414.8],[776.3,390.7],[756.5,371.8],[743.1,358.7],[744.4,342.1]]],
+["29",[[522.8,295.7],[517.9,280.4],[499.2,246.4],[491.4,218.1],[486.1,194.1],[485.7,118.5],[479.3,71.4]]],
+];
 
 const ALL=Object.keys(US_STATES).filter(k=>k!=='DC');
 const REG={Northeast:'CT ME MA NH RI VT NJ NY PA'.split(' '),Midwest:'IL IN MI OH WI IA KS MN MO NE ND SD'.split(' '),South:'DE FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX'.split(' '),West:'AZ CO ID MT NV NM UT WY AK CA HI OR WA'.split(' ')};
 const REGJ={Northeast:'北東部',Midwest:'中西部',South:'南部',West:'西部'};
 const SCOPES=[['all','全 50 州（ランキング対象）'],['West','西部 13 州'],['Midwest','中西部 12 州'],['South','南部 16 州'],['Northeast','北東部 9 州'],['weak','苦手な州だけ（最大 10 州）'],['r10','10 州ランダム']];
-const MODES=[['name','州の名前','地図を見て選ぶ'],["tap","地図タップ","名前から探す"],['cap','州都','地図を見て選ぶ'],['city','主要都市','都市の州を選ぶ']];
+const MODES=[['name','州の名前','地図を見て選ぶ'],["tap","地図タップ","名前から探す"],['cap','州都','地図を見て選ぶ'],['city','都市と州都','点の都市名を選ぶ']];
 const CAPXY={"AL":[682.6,440.3],"AK":[176.9,556.1],"AZ":[197.2,399.8],"AR":[566.6,394.2],"CA":[55.6,248.0],"CO":[342.8,273.9],"CT":[885.9,187.0],"DE":[852.1,256.3],"FL":[726.2,479.8],"GA":[715.0,405.1],"HI":[267.0,549.2],"ID":[170.1,157.7],"IL":[607.6,276.6],"IN":[667.8,271.8],"IA":[538.0,238.4],"KS":[503.7,297.1],"KY":[694.0,305.0],"LA":[591.9,491.2],"ME":[917.1,118.6],"MD":[836.4,263.8],"MA":[908.7,167.1],"MI":[687.2,201.4],"MN":[544.7,161.5],"MS":[608.9,448.1],"MO":[565.2,306.5],"MT":[248.3,104.0],"NE":[486.1,256.6],"NV":[88.2,242.9],"NH":[896.0,150.4],"NJ":[860.0,229.6],"NM":[316.9,364.6],"NY":[863.6,171.6],"NC":[813.0,343.1],"ND":[423.5,118.3],"OH":[721.4,260.8],"OK":[470.2,378.9],"OR":[70.3,101.2],"PA":[823.8,236.1],"RI":[906.1,180.4],"SC":[776.3,390.7],"SD":[427.7,173.9],"TN":[665.1,355.1],"TX":[463.9,497.4],"UT":[228.5,235.3],"VT":[873.7,131.4],"VA":[826.7,299.4],"WA":[85.6,56.2],"WV":[750.2,294.0],"WI":[606.7,201.2],"WY":[348.7,242.2]};
 const CAP={},NICK={},NOTE={};
 ALL.forEach(k=>{const m=/^Capital: (.*?)\. Nickname: (.*?)\. ?(.*)$/.exec(US_STATES[k].i)||[];CAP[k]=m[1]||'';NICK[k]=m[2]||'';NOTE[k]=m[3]||'';});
@@ -230,19 +272,30 @@ function setup(){
 
 /* ---------- quiz ---------- */
 let Q=null, VB0=[...US_VB], vb=[...US_VB], timer=null;
-function mapHTML(){return `<svg id="map" viewBox="${VB0.join(' ')}" role="img" aria-label="アメリカの地図">${Object.entries(US_STATES).map(([k,x])=>`<path data-s="${k}" d="${x.d}"/>`).join('')}<g id="marks"></g><circle id="ring" r="14" hidden/><g id="capg" hidden><circle id="capdot" r="5"/><text id="captx"></text></g></svg>`;}
+function mapHTML(){return `<svg id="map" viewBox="${VB0.join(' ')}" role="img" aria-label="アメリカの地図">${Object.entries(US_STATES).map(([k,x])=>`<path data-s="${k}" d="${x.d}"/>`).join('')}${hwMode()?`<g id="hw"${hwOn()?'':' hidden'}>${US_HW.map(h=>`<polyline points="${h[1].map(q=>q.join(',')).join(' ')}"/>`).join('')}</g>`:''}<g id="marks"></g><circle id="ring" r="14" hidden/><g id="capg" hidden><circle id="capdot" r="5"/><text id="captx"></text></g></svg>`;}
+const hwMode=()=>cfg.mode==='city'||cfg.mode==='cap', hwOn=()=>hwMode()&&cfg.hw!==false;
+function hwLabels(u){if(!hwOn()||VB0[2]/vb[2]<2)return '';const mg=20*u,x0=vb[0]-mg,x1=vb[0]+vb[2]+mg,y0=vb[1]-mg,y1=vb[1]+vb[3]+mg,boxes=[];let s='';
+  US_HW.forEach(([n,p])=>{let acc=0,next=40;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(L>0&&acc+L>=next){const f=(next-acc)/L,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;next+=110;
+    if(x<x0||x>x1||y<y0||y>y1)continue;const w=n.length*8*u+10*u,h=18*u,bx=x-w/2,by=y-h/2;if(boxes.some(q=>bx<q[2]&&bx+w>q[0]&&by<q[3]&&by+h>q[1]))continue;boxes.push([bx,by,bx+w,by+h]);
+    s+=`<rect class="hs" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(4*u).toFixed(1)}"/><text class="ht" x="${x.toFixed(1)}" y="${(y+4.6*u).toFixed(1)}" text-anchor="middle" style="font-size:${(13*u).toFixed(2)}px">${n}</text>`;}acc+=L;}});return s;}
 function setVB(){const m=$('#map');m.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));fitCap();drawMarks();}
 function drawMarks(){const g=$('#marks'),m=$('#map');if(!g||!m||!Q)return;const u=vb[2]/(m.clientWidth||600);
   /* 新しいもの（今の問題の州都・直前の候補）から順に名前を置き、重なる名前は出さない（拡大すると出る） */
-  const all=[...(Q.capRef?[Q.capRef]:[]),...[...(Q.marks||[])].reverse()],box=[];let dots='',txt='';
+  const seen=new Set(),all=[...(Q.capRef?[Q.capRef]:[]),...(Q.temp||[]),...[...(Q.marks||[])].reverse()].filter(p=>!seen.has(p.name)&&seen.add(p.name)),box=[];let dots='',txt='';
   all.forEach(p=>{const lab=(p.kind==='cap'?'★ ':'')+p.name,x0=p.x+8*u,y0=p.y-19*u,x1=x0+lab.length*8*u,y1=p.y-3*u;
     dots+=`<circle class="mk ${p.kind}" cx="${p.x}" cy="${p.y}" r="${(5*u).toFixed(2)}" style="stroke-width:${(1.4*u).toFixed(2)}px"/>`;
     if(box.some(q=>x0<q[2]&&x1>q[0]&&y0<q[3]&&y1>q[1]))return;box.push([x0,y0,x1,y1]);
     txt+=`<text x="${x0.toFixed(1)}" y="${(p.y-7*u).toFixed(1)}" style="font-size:${(13*u).toFixed(2)}px;stroke-width:${(3.2*u).toFixed(2)}px">${esc(lab)}</text>`;});
-  g.innerHTML=dots+txt;}
+  g.innerHTML=hwLabels(u)+dots+txt;}
 function fitPts(pts,minW){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
   const asp=VB0[3]/VB0[2];let w=Math.max(minW,(x1-x0)*1.3+120),h=w*asp;if((y1-y0)*1.3+60>h){h=(y1-y0)*1.3+60;w=h/asp;}w=Math.min(w,VB0[2]);zoomTo((x0+x1)/2+30,(y0+y1)/2,VB0[2]/w);}
-function pickCity(s,noCap){const L=US_CITIES[s].filter(c=>!(noCap&&c[0]===CAP[s])),un=L.filter(c=>!Q.used.has(c[0])),src=un.length?un:L;return src[Math.floor(Math.random()*src.length)];}
+function pickIn(s,skip){const L=US_CITIES[s],ok=L.filter(c=>!skip.has(c[0])),un=ok.filter(c=>!Q.used.has(c[0])),src=un.length?un:ok;return src.length?src[Math.floor(Math.random()*src.length)]:null;}
+function buildCityQ(keys){const n=keys.length,all=[];keys.forEach(s=>US_CITIES[s].forEach(c=>all.push({s,c,cap:c[0]===CAP[s]})));
+  const caps=shuffle(all.filter(p=>p.cap)),oth=shuffle(all.filter(p=>!p.cap)),out=[],names=new Set(),cnt={},nc=Math.min(caps.length,Math.round(n/3));
+  caps.slice(0,nc).forEach(p=>{out.push(p);names.add(p.c[0]);cnt[p.s]=(cnt[p.s]||0)+1;});
+  for(const lim of [2,3,9]){for(const p of oth){if(out.length>=n)break;if(names.has(p.c[0])||(cnt[p.s]||0)>=lim||out.includes(p))continue;out.push(p);names.add(p.c[0]);cnt[p.s]=(cnt[p.s]||0)+1;}}
+  for(const p of caps.slice(nc)){if(out.length>=n)break;out.push(p);}
+  return shuffle(out);}
 const showEl=(e,on)=>{if(on)e.removeAttribute('hidden');else e.setAttribute('hidden','');};
 function fitCap(){const m=$('#map'),g=$('#capg');if(!m||!g||g.hasAttribute('hidden')||!Q)return;const u=vb[2]/(m.clientWidth||600),xy=Q.xy;if(!xy)return;const d=$('#capdot'),t=$('#captx');d.setAttribute('cx',xy[0]);d.setAttribute('cy',xy[1]);d.setAttribute('r',(5.5*u).toFixed(2));d.style.strokeWidth=(1.4*u).toFixed(2);
   t.setAttribute('x',xy[0]+8*u);t.setAttribute('y',xy[1]-7*u);t.style.fontSize=(12*u).toFixed(2)+'px';t.style.strokeWidth=(3.2*u).toFixed(2)+'px';t.textContent=Q.capLabel||'';}
@@ -269,14 +322,15 @@ function wireMap(onTap){
   $('#zi').onclick=()=>zoomBy(1.6);$('#zo').onclick=()=>zoomBy(1/1.6);$('#zr').onclick=()=>{vb=[...VB0];setVB();};
 }
 function start(){
-  const keys=scopeKeys();
-  Q={keys,i:0,res:{},miss:0,wrong:0,hint:0,hs:0,t0:performance.now(),ranked:cfg.scope==='all',lock:false,done:false,marks:[],used:new Set(),capRef:null};
+  let keys=scopeKeys(),cq=null;if(cfg.mode==='city'){cq=buildCityQ(keys);keys=cq.map(p=>p.s);}
+  Q={rk:k=>cfg.mode==='city'?k+':'+Q.cq[Q.i].c[0]:k,keys,cq,n0:keys.length,temp:[],i:0,res:{},miss:0,wrong:0,hint:0,hs:0,t0:performance.now(),ranked:cfg.scope==='all',lock:false,done:false,marks:[],used:new Set(),capRef:null};
   $('#app').innerHTML=`<div class="bar"><button type="button" id="quit" aria-label="中断">✕</button><span class="n" id="cnt"></span><span>ミス <b id="ms">0</b></span><span id="tm">0:00</span></div>
-  <div class="mapwrap">${mapHTML()}<div class="zoom"><button type="button" id="zi" aria-label="拡大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" id="zr" aria-label="全体表示">⟲</button><button type="button" id="zne" aria-label="北東部を拡大" title="北東部を拡大（小さな州が多い）" style="font-size:.8rem">北東</button></div></div>
+  <div class="mapwrap">${mapHTML()}<div class="zoom"><button type="button" id="zi" aria-label="拡大">＋</button><button type="button" id="zo" aria-label="縮小">－</button><button type="button" id="zr" aria-label="全体表示">⟲</button>${hwMode()?`<button type="button" id="zhw" aria-label="高速道路の表示" aria-pressed="${hwOn()}" title="高速道路（Interstate）の線と番号を表示／非表示" style="font-size:.82rem">道</button>`:''}<button type="button" id="zne" aria-label="北東部を拡大" title="北東部を拡大（小さな州が多い）" style="font-size:.8rem">北東</button></div></div>
   <div class="prompt" id="prompt"></div><div class="choices" id="choices"></div><div class="fb" id="fb" hidden></div>
   <div class="row" id="ctl"><button type="button" id="hint" class="ghost">💡 ヒント</button><button type="button" id="next" class="primary" hidden>次へ</button></div><div class="hints" id="hints"></div><p class="keys">キー: ←↑↓→ 選ぶ／Enter 決定・次へ／1〜4 選択肢／H ヒント／＋ − 0 拡大縮小／ホイール拡大</p>`;
   vb=[...VB0];$('#quit').onclick=()=>{clearInterval(timer);setup();};
   $('#hint').onclick=giveHint;$('#next').onclick=next;
+  if($('#zhw'))$('#zhw').onclick=()=>{cfg.hw=!hwOn();LS.set('cfg',cfg);$('#zhw').setAttribute('aria-pressed',cfg.hw);showEl($('#hw'),cfg.hw);drawMarks();};
   wireMap(cfg.mode==='tap'?onTap:null);
   clearInterval(timer);timer=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(timer);return;}e.textContent=fmtT((performance.now()-Q.t0)/1000);},500);
   showQ();
@@ -284,18 +338,19 @@ function start(){
 const nameOf=k=>US_STATES[k].n, kataOf=k=>US_STATES[k].k;
 function distract(k,pool){const reg=regionOf(k);const same=shuffle(ALL.filter(x=>x!==k&&regionOf(x)===reg)),other=shuffle(ALL.filter(x=>x!==k&&regionOf(x)!==reg));return shuffle([...same.slice(0,2),...other]).slice(0,3);}
 function showQ(){
-  const k=Q.keys[Q.i];Q.cur=k;Q.xy=CAPXY[k];Q.capRef=null;Q.wrong=0;if(Q.i>0)window.scrollTo(0,0);Q.hint=0;Q.hs=0;Q.lock=false;
-  $('#cnt').textContent=`${Q.i+1} / ${Q.keys.length}`+(k in Q.res?'（もう一度）':'');
+  const k=Q.keys[Q.i];Q.cur=k;Q.xy=CAPXY[k];Q.capRef=null;Q.temp=[];Q.wrong=0;if(Q.i>0)window.scrollTo(0,0);Q.hint=0;Q.hs=0;Q.lock=false;
+  $('#cnt').textContent=`${Q.i+1} / ${Q.keys.length}`+(Q.rk(k) in Q.res?'（もう一度）':'');
   Q.sel=-1;Q.capLabel='';showEl($('#capg'),false);$('#fb').hidden=true;$('#next').hidden=true;$('#ctl').className='row';$('#hint').hidden=false;$('#hints').innerHTML='';$('#hint').disabled=false;
   const m=$('#map');m.querySelectorAll('path.cur,path.flash,path.sel').forEach(p=>p.classList.remove('cur','flash','sel'));
   const st=US_STATES[k],p=m.querySelector(`path[data-s="${k}"]`),ring=$('#ring');
   if(cfg.mode==='tap'){showEl(ring,false);vb=[...VB0];setVB();
     $('#prompt').innerHTML=`<span style="font-size:1.5rem">${esc(st.n)}</span><small>${esc(st.k)} ・ 地図をクリック・タップ、または矢印キーで選んで Enter</small>`;$('#choices').innerHTML='';if(!Q.cs)Q.cs='KS';drawCursor(true);}
-  else{if(cfg.mode==='city'){showEl(ring,false);const c=pickCity(k,true);Q.city=c[0];Q.cityKata=c[1];Q.xy=[c[2],c[3]];Q.capLabel='';Q.marked=false;
-      Q.cands=shuffle([k,...distract(k)]).map(x=>{const d=x===k?c:pickCity(x,false);return {key:x,name:d[0],kata:d[1],x:d[2],y:d[3]};});
-      const cx=CAPXY[k];Q.capRef=cx?{x:cx[0],y:cx[1],name:CAP[k],kind:'cap'}:null;showEl($('#capg'),true);
-      fitPts([Q.xy,...(cx?[cx]:[])],330);
-      $('#prompt').innerHTML=`<span style="font-size:1.35rem">赤い点にある都市は？</span><small>★ の黄色い点がこの州の州都です。位置の関係から、赤い点の都市名を選んでください</small>`;}
+  else{if(cfg.mode==='city'){showEl(ring,false);const tg=Q.cq[Q.i],c=tg.c,isCap=c[0]===CAP[k];Q.city=c[0];Q.cityKata=c[1];Q.cityNote=c[4]||'';Q.xy=[c[2],c[3]];Q.capLabel='';Q.marked=false;
+      const skip=new Set([c[0]]),cd=[{key:k,name:c[0],kata:c[1],x:c[2],y:c[3],note:Q.cityNote}];
+      for(const x of [...distract(k),...shuffle(ALL.filter(z=>z!==k))]){if(cd.length>=4)break;if(cd.some(o=>o.key===x))continue;const d=pickIn(x,skip);if(!d)continue;skip.add(d[0]);cd.push({key:x,name:d[0],kata:d[1],x:d[2],y:d[3],note:d[4]||''});}
+      Q.cands=shuffle(cd);const cx=CAPXY[k];Q.capRef=!isCap&&cx?{x:cx[0],y:cx[1],name:CAP[k],kind:'cap'}:null;showEl($('#capg'),true);
+      fitPts([Q.xy,...(Q.capRef?[cx]:[])],330);
+      $('#prompt').innerHTML=`<span style="font-size:1.35rem">赤い点にある都市は？</span><small>${Q.capRef?'★ の黄色い点がこの州の州都です。位置の関係から、赤い点の都市名を選んでください':'位置から都市名を選んでください（ヒントで州も分かります）'}</small>`;}
     else{p.classList.add('cur');p.parentNode.insertBefore(p,ring);ring.setAttribute('cx',st.c[0]);ring.setAttribute('cy',st.c[1]);ring.setAttribute('r',Math.max(14,st.r*.7+8));showEl(ring,true);
     zoomTo(st.c[0],st.c[1],st.r<28?4:st.r<45?2.2:1);
     $('#prompt').innerHTML=cfg.mode==='name'?'光っている州の名前は？':`光っている州の州都は？<small>赤い点が州都の場所です</small>`;
@@ -312,14 +367,14 @@ function hintList(k){const st=US_STATES[k],loc=['州都の位置（地図の赤�
   return [loc,['Capital · Nickname',`${CAP[k]} · ${NICK[k]}`+(NOTE[k]?'. '+NOTE[k]:'')],['Famous places',st.t],['Name origin',st.o],['カタカナ（1 文字目）',ini]];}
 function giveHint(){if(Q.lock&&cfg.mode!=='tap')return;const L=hintList(Q.cur);if(Q.hs>=L.length)return;const [l,v,f]=L[Q.hs++];Q.hint=1;if(f==='st'){const sp=$('#map').querySelector(`path[data-s="${Q.cur}"]`),sr=$('#ring'),ss=US_STATES[Q.cur];sp.classList.add('cur');sp.parentNode.insertBefore(sp,sr);sr.setAttribute('cx',ss.c[0]);sr.setAttribute('cy',ss.c[1]);sr.setAttribute('r',Math.max(14,ss.r*.7+8));showEl(sr,true);}if(f==='cap'){showEl($('#capg'),true);Q.capLabel=cfg.mode==='cap'?CAP[Q.cur][0]+' …':CAP[Q.cur];const xy=Q.xy;if(xy&&(xy[0]<vb[0]||xy[0]>vb[0]+vb[2]||xy[1]<vb[1]||xy[1]>vb[1]+vb[3]))zoomTo(xy[0],xy[1],VB0[2]/vb[2]);fitCap();}$('#hints').insertAdjacentHTML('beforeend',`<div><span class="l">${esc(l)}</span>${esc(v)}</div>`);if(Q.hs>=L.length)$('#hint').disabled=true;}
 function addMiss(){Q.miss++;Q.wrong++;$('#ms').textContent=Q.miss;}
-function settle(clean){const k=Q.cur,m=$('#map'),p=m.querySelector(`path[data-s="${k}"]`);
-  if(!(k in Q.res)){Q.res[k]={clean};statSave(k,clean);if(clean)Q.first=(Q.first||0)+1;else if(!Q.ranked)Q.keys.splice(Math.min(Q.i+5,Q.keys.length),0,k);}
-  p.classList.remove('cur','flash');p.classList.add(clean?'ok':'ng');showEl($('#ring'),false);Q.lock=true;}
+function settle(clean){const k=Q.cur,m=$('#map'),p=m.querySelector(`path[data-s="${k}"]`),city=cfg.mode==='city',rk=Q.rk(k);
+  if(!(rk in Q.res)){Q.res[rk]={clean,label:city?Q.city:null,k};if(!city)statSave(k,clean);if(clean)Q.first=(Q.first||0)+1;else if(!Q.ranked){const at=Math.min(Q.i+5,Q.keys.length);Q.keys.splice(at,0,k);if(city)Q.cq.splice(at,0,Q.cq[Q.i]);}}
+  if(!city){p.classList.remove('cur','flash');p.classList.add(clean?'ok':'ng');}else p.classList.remove('cur','flash');showEl($('#ring'),false);Q.lock=true;}
 function showFb(good){const k=Q.cur,st=US_STATES[k];const fb=$('#fb');fb.className='fb '+(good?'good':'bad');fb.hidden=false;
-  fb.innerHTML=cfg.mode==='city'?`<b>${good?'正解！':'答えは'} ${esc(Q.city)}（${esc(Q.cityKata)}）</b><span>${esc(st.n)}（${esc(st.k)}）・州都 ${esc(CAP[k])}</span><span>候補だった場所: ${Q.cands.map(c=>esc(c.name)+'＝'+esc(US_STATES[c.key].n)).join('、')}</span><span>この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`
+  fb.innerHTML=cfg.mode==='city'?`<b>${good?'正解！':'答えは'} ${esc(Q.city)}（${esc(Q.cityKata)}）</b><span>${esc(st.n)}（${esc(st.k)}）・州都 ${esc(CAP[k])}</span>${Q.cityNote?`<span>${esc(Q.cityNote)}</span>`:''}<span>候補だった場所: ${Q.cands.map(c=>esc(c.name)+'＝'+esc(US_STATES[c.key].n)).join('、')}</span><span>この州の主要都市: ${esc(US_CITIES[k].map(c=>c[0]).join(', '))}</span>`
    :cfg.mode==='cap'?`<b>${good?'正解！':'答えは'} ${esc(CAP[k])}</b><span>${esc(st.n)}（${esc(st.k)}）・ ${esc(NICK[k])}</span>`
    :`<b>${good?'正解！':'答えは'} ${esc(st.n)}（${esc(st.k)}）</b><span>州都 ${esc(CAP[k])} ・ ${esc(NICK[k])}</span>`;
-  if(cfg.mode==='city'&&!Q.marked){Q.marked=true;Q.cands.forEach(c=>{Q.marks=Q.marks.filter(m=>m.name!==c.name);Q.marks.push({x:c.x,y:c.y,name:c.name,kind:c.key===k?'ok':c.key===Q.picked?'ng':'cand'});Q.used.add(c.name);});showEl($('#capg'),false);
+  if(cfg.mode==='city'&&!Q.marked){Q.marked=true;Q.temp=Q.cands.map(c=>({x:c.x,y:c.y,name:c.name,kind:c.key===k?'ok':c.key===Q.picked?'ng':'cand'}));Q.marks=Q.marks.filter(m=>m.name!==Q.city);Q.marks.push({x:Q.xy[0],y:Q.xy[1],name:Q.city,kind:good&&!Q.hint?'ok':'ng'});Q.used.add(Q.city);showEl($('#capg'),false);
     fitPts([...Q.cands.map(c=>[c.x,c.y]),...(Q.capRef?[[Q.capRef.x,Q.capRef.y]]:[])],330);}
   if(cfg.mode==='cap'){Q.capLabel=CAP[k];fitCap();}
   try{fb.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
@@ -335,14 +390,14 @@ function onTap(s){if(Q.lock||!s)return;const k=Q.cur;
   toast(`それは ${US_STATES[s].n}（${US_STATES[s].k}）`);
   if(Q.wrong>=3){const t=$('#map').querySelector(`path[data-s="${k}"]`);settle(false);showFb(false);$('#hint').hidden=true;$('#next').hidden=false;$('#ctl').className='row one';}}
 function next(){Q.i++;if(Q.i>=Q.keys.length){finish();return;}showQ();}
-function finish(){Q.done=true;clearInterval(timer);const t=(performance.now()-Q.t0)/1000,n=Q.keys.filter((k,i,a)=>a.indexOf(k)===i).length,c=Q.first||0;
+function finish(){Q.done=true;clearInterval(timer);const t=(performance.now()-Q.t0)/1000,n=cfg.mode==='city'?Q.n0:Q.keys.filter((k,i,a)=>a.indexOf(k)===i).length,c=Q.first||0;
   let pos=0,saved=null;if(Q.ranked){const rk=best(),e={c,n,t,d:Date.now()};const L=[...rk[cfg.mode],e].sort((a,b)=>b.c-a.c||a.t-b.t);pos=L.indexOf(e)+1;rk[cfg.mode]=L.slice(0,10);LS.set('rank',rk);saved=e.d;}
-  const missed=Object.keys(Q.res).filter(k=>!Q.res[k].clean);
+  const missed=Object.keys(Q.res).filter(k=>!Q.res[k].clean).map(k=>Q.res[k].label||k);
   const rk=best()[cfg.mode];
   $('#app').innerHTML=`<div><h1>結果</h1><p class="sub">${MODES.find(m=>m[0]===cfg.mode)[1]} ・ ${SCOPES.find(s=>s[0]===cfg.scope)[1].replace(/（.*?）/,'')}</p></div>
   <div class="card"><div class="stats"><div><b>${c}/${n}</b><span class="small">一発正解</span></div><div><b>${Q.miss}</b><span class="small">ミス</span></div><div><b>${fmtT(t)}</b><span class="small">時間</span></div></div>
   ${Q.ranked?(pos<=10?`<p style="margin:0"><b>🏆 ランキング ${pos} 位</b></p>`:'<p class="small" style="margin:0">ランキング圏外（10 位まで）</p>'):'<p class="small" style="margin:0">練習なのでランキングには載りません（全 50 州のときだけ）。</p>'}
-  ${missed.length?`<div><div class="small">まちがえた・ヒントを使った州</div><p style="margin:4px 0 0">${missed.map(k=>`${esc(US_STATES[k].n)}（${esc(US_STATES[k].k)}）`).join('、')}</p></div>`:'<p style="margin:0"><b>✨ 全問、一発正解！</b></p>'}
+  ${missed.length?`<div><div class="small">まちがえた・ヒントを使った問題</div><p style="margin:4px 0 0">${missed.map(k=>US_STATES[k]?`${esc(US_STATES[k].n)}（${esc(US_STATES[k].k)}）`:esc(k)).join('、')}</p></div>`:'<p style="margin:0"><b>✨ 全問、一発正解！</b></p>'}
   ${Q.ranked?`<table><tr><th>順位</th><th>正解</th><th>時間</th></tr>${rk.map((e,i)=>`<tr class="${e.d===saved?'me':''}"><td>${i+1}</td><td>${e.c}/${e.n}</td><td>${fmtT(e.t)}</td></tr>`).join('')}</table>`:''}</div>
   <div class="row"><button type="button" class="primary" id="again">もう一度</button><button type="button" id="home">設定へ</button></div>`;
   $('#again').onclick=()=>{if(cfg.scope==='weak'&&!weak(10).length){setup();return;}start();};$('#home').onclick=setup;window.scrollTo(0,0);}
